@@ -1,0 +1,2807 @@
+<!DOCTYPE html>
+<html lang="nl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Business Empire: RichMan — Fintech & Empire Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#09090f',
+                        panel: '#11111a',
+                        card: '#161624',
+                        accent: '#8b5cf6',
+                        emeraldGlow: '#10b981',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #09090f;
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Glassmorphism & Fintech Styling */
+        .glass-panel {
+            background: rgba(22, 22, 36, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-sidebar {
+            background: rgba(13, 13, 22, 0.92);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .neon-purple-glow {
+            box-shadow: 0 0 25px rgba(139, 92, 246, 0.35);
+        }
+
+        .neon-emerald-glow {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+        }
+
+        .click-pulse:active {
+            transform: scale(0.95);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27273a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8b5cf6;
+        }
+
+        /* Floating +€ animation */
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-65px) scale(1.2); }
+        }
+        .floating-cash {
+            position: fixed;
+            pointer-events: none;
+            font-weight: 800;
+            color: #10b981;
+            text-shadow: 0 2px 10px rgba(16, 185, 129, 0.6);
+            animation: floatUp 0.85s ease-out forwards;
+            z-index: 9999;
+        }
+
+        /* Hide scrollbar for mobile horizontal nav */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row selection:bg-purple-500 selection:text-white">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 glass-sidebar z-40">
+        <div class="flex items-center gap-3 px-6 py-6 border-b border-white/5">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-400 flex items-center justify-center shadow-lg neon-purple-glow">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg tracking-tight text-white">RichMan <span class="text-purple-400">OS</span></h1>
+                <p class="text-[11px] text-gray-400">Empire & Fintech Sim</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto" id="desktop-nav">
+            <!-- Populated by JS -->
+        </nav>
+
+        <div class="p-4 border-t border-white/5 space-y-2">
+            <button onclick="triggerPoliceRaid(true)" class="w-full py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-medium transition flex items-center justify-center gap-2">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <span>Test Politie Inval</span>
+            </button>
+            <button onclick="resetGameConfirm()" class="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 text-xs transition">
+                Spel Resetten
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-6">
+
+        <!-- TOP FINTECH HEADER -->
+        <header class="sticky top-0 z-30 glass-panel border-b border-white/5 px-4 sm:px-8 py-3.5">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                <!-- Brand Mobile -->
+                <div class="flex items-center gap-2.5 lg:hidden">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-purple-600 to-indigo-400 flex items-center justify-center font-bold text-white text-sm">R</div>
+                    <span class="font-bold text-base text-white">RichMan <span class="text-purple-400">OS</span></span>
+                </div>
+
+                <!-- Live Financial Metrics -->
+                <div class="flex flex-wrap items-center gap-4 sm:gap-8 w-full lg:w-auto justify-between lg:justify-start">
+                    <div>
+                        <span class="text-[11px] uppercase tracking-wider text-gray-400 block">Huidig Saldo</span>
+                        <span id="hdr-balance" class="text-lg sm:text-2xl font-extrabold text-white tracking-tight">€ 0</span>
+                    </div>
+
+                    <div class="h-8 w-px bg-white/10 hidden sm:block"></div>
+
+                    <div>
+                        <span class="text-[11px] uppercase tracking-wider text-gray-400 block">Inkomen / Uur</span>
+                        <span id="hdr-income" class="text-sm sm:text-lg font-bold text-emerald-400">+€ 0 / uur</span>
+                    </div>
+
+                    <div class="h-8 w-px bg-white/10 hidden sm:block"></div>
+
+                    <div>
+                        <span class="text-[11px] uppercase tracking-wider text-gray-400 block">Totaal Vermogen</span>
+                        <span id="hdr-networth" class="text-sm sm:text-lg font-bold text-purple-400">€ 0</span>
+                    </div>
+
+                    <div class="hidden xl:block">
+                        <span class="text-[11px] uppercase tracking-wider text-gray-400 block">Wereldranglijst</span>
+                        <span id="hdr-rank" class="text-sm font-bold text-amber-400">#101</span>
+                    </div>
+                </div>
+
+                <!-- Inbox & Quick Actions -->
+                <div class="hidden lg:flex items-center gap-3">
+                    <button onclick="switchTab('inbox')" class="relative p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition">
+                        <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                        <span id="inbox-badge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-[10px] font-bold text-white flex items-center justify-center">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Debt Warning Banner -->
+            <div id="debt-banner" class="hidden max-w-7xl mx-auto mt-2.5 px-3 py-1.5 rounded-lg bg-red-500/20 border border-red-500/40 text-red-300 text-xs flex items-center justify-between">
+                <span><strong>WAARSCHUWING: JE STAAT IN DE SCHULDEN.</strong> Je betaalt 2% schuldrente per uur totdat je saldo weer positief is.</span>
+                <span class="font-mono font-bold">SCHULDMODUS</span>
+            </div>
+        </header>
+
+        <!-- DYNAMIC VIEW CONTAINER -->
+        <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6">
+            <!-- Active Tab Content Rendered Here -->
+        </main>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-sidebar border-t border-white/10 px-2 py-2 flex items-center justify-around overflow-x-auto no-scrollbar" id="mobile-nav">
+        <!-- Populated by JS -->
+    </nav>
+
+    <!-- TOAST / MESSAGE NOTIFICATION BOX (NO ALERT()) -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- POLICE RAID 60-SECOND HACKING MODAL -->
+    <div id="police-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel border-2 border-red-500/60 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-red-600/30 border border-red-500 flex items-center justify-center text-red-400 animate-pulse">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-extrabold text-red-400">POLITIE INVAL GEDETECTEERD</h2>
+                        <p class="text-xs text-gray-300" id="raid-target-text">De politie valt je illegale operatie binnen.</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs text-gray-400 block">TIJD OVER</span>
+                    <span id="raid-timer" class="text-2xl font-mono font-extrabold text-red-500">01:00</span>
+                </div>
+            </div>
+
+            <!-- Choice Phase -->
+            <div id="raid-choice-phase" class="space-y-4">
+                <p class="text-sm text-gray-300 leading-relaxed">
+                    De speciale eenheid staat voor de deur. Kies direct je strategie: betaal een gigantische boete en laat de operatie sluiten, <strong>OF hack de politieserver binnen 1 minuut</strong> met echte code om alle bewijzen te wissen.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <button onclick="acceptPoliceFine()" class="p-4 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-left transition">
+                        <div class="font-bold text-red-400 text-base">Boete Betalen & Sluiten</div>
+                        <p class="text-xs text-gray-400 mt-1" id="raid-fine-desc">Verlies operatie + flinke boete (kan leiden tot schulden).</p>
+                    </button>
+                    <button onclick="startPoliceHackChallenge()" class="p-4 rounded-xl bg-purple-600/25 hover:bg-purple-600/35 border border-purple-500 text-left transition neon-purple-glow">
+                        <div class="font-bold text-purple-300 text-base">Hack de Politie (1 Minuut)</div>
+                        <p class="text-xs text-gray-300 mt-1">Schrijf een echt stukje code om het systeem te kraken. Lukt het? Dan behoud je alles.</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Actual Coding Phase -->
+            <div id="raid-code-phase" class="hidden space-y-4">
+                <div class="p-3.5 rounded-xl bg-obsidian border border-purple-500/40">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-mono text-purple-400 uppercase">Opdracht (JavaScript / Python Syntax):</span>
+                        <button onclick="askAiPoliceHelp()" class="px-3 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition">
+                            Vraag AI om hulp
+                        </button>
+                    </div>
+                    <p id="raid-challenge-prompt" class="text-sm font-medium text-white">
+                        Schrijf een functie of variabele met het woord <code class="text-amber-400 font-mono">"politie"</code> en roep <code class="text-emerald-400 font-mono">hack()</code> of <code class="text-emerald-400 font-mono">bypass()</code> aan om de database te wissen.
+                    </p>
+                    <p id="raid-ai-hint" class="hidden mt-2 text-xs font-mono text-emerald-300 bg-emerald-950/50 p-2 rounded border border-emerald-500/30"></p>
+                </div>
+
+                <textarea id="raid-code-editor" rows="5" spellcheck="false" placeholder="// Typ hier je code bijv:&#10;function hack() {&#10;  let target = &quot;politie&quot;;&#10;  return bypass(target);&#10;}" class="w-full rounded-xl bg-[#07070c] border border-white/15 focus:border-purple-500 focus:outline-none p-4 font-mono text-sm text-emerald-400"></textarea>
+
+                <div class="flex items-center justify-between gap-3">
+                    <button onclick="acceptPoliceFine()" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-gray-400">Opgeven (Boete betalen)</button>
+                    <button onclick="submitPoliceHackCode()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-emerald-500 hover:opacity-90 font-bold text-white text-sm shadow-lg transition">
+                        Code Uitvoeren & Politie Hacken
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM CONFIRMATION MODAL (FOR RESET) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel rounded-2xl max-w-md w-full p-6 space-y-4">
+            <h3 class="text-lg font-bold text-white">Weet je het zeker?</h3>
+            <p class="text-sm text-gray-300">Hiermee wordt al je voortgang, bedrijven, crypto en vermogen gewist en begin je opnieuw met €0.</p>
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-white/10 text-sm text-gray-300">Annuleren</button>
+                <button onclick="executeResetGame()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-bold text-white">Ja, Reset Alles</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. GAME DATA & CONFIGURATION (DUTCH)
+        // =========================================================================
+
+        const CLICK_UPGRADES = [
+            { level: 1, income: 1, cost: 0, label: 'Startniveau' },
+            { level: 2, income: 2, cost: 1000, label: 'Snelle Vingers' },
+            { level: 3, income: 5, cost: 10000, label: 'Gouden Muis' },
+            { level: 4, income: 10, cost: 1000000, label: 'Miljonairs Tik' },
+            { level: 5, income: 30, cost: 1000000000, label: 'Miljardairs Algoritme' },
+            { level: 6, income: 100, cost: 1000000000000, label: 'Biljoen Imperium Tik' }
+        ];
+
+        const LEGAL_BUSINESSES = [
+            { id: 'shop_kiosk', name: 'Kiosk / Krantenwinkel', category: 'Detailhandel', code: 'KI', baseCost: 1500, baseIncome: 450, desc: 'Verkoopt kranten, tijdschriften, koffie en snacks op drukke stations.' },
+            { id: 'shop_coffee', name: 'Koffiebar & Bakkerij', category: 'Horeca', code: 'KB', baseCost: 8500, baseIncome: 2400, desc: 'Ambachtelijke espresso, verse broodjes en patisserie in de binnenstad.' },
+            { id: 'shop_supermarket', name: 'Supermarkt / Buurtsuper', category: 'Detailhandel', code: 'SM', baseCost: 45000, baseIncome: 12500, desc: 'Dagelijkse boodschappen met hoge omloopsnelheid en vaste klanten.' },
+            { id: 'car_garage', name: 'Autogarage & Wasstraat', category: 'Automotive', code: 'AG', baseCost: 120000, baseIncome: 32000, desc: 'Onderhoud, APK-keuringen, bandenservice en automatische wasstraat.' },
+            { id: 'shop_clothing', name: 'Kledingboetiek', category: 'Mode & Retail', code: 'CL', baseCost: 250000, baseIncome: 68000, desc: 'Trendy modezaak met exclusieve collecties en hoge winstmarges.' },
+            { id: 'shop_electronics', name: 'Elektronicawinkel', category: 'Tech Retail', code: 'EL', baseCost: 600000, baseIncome: 165000, desc: 'Verkoopt smartphones, laptops, televisies en smart-home apparatuur.' },
+            { id: 'gym_chain', name: 'Sportschool / Fitnessketen', category: 'Sport & Gezondheid', code: 'GY', baseCost: 1500000, baseIncome: 410000, desc: 'Moderne fitnessclubs met maandelijkse abonnementen en personal training.' },
+            { id: 'restaurant_bistro', name: 'Restaurant & Bistro', category: 'Horeca', code: 'RB', baseCost: 3800000, baseIncome: 950000, desc: 'Hoogwaardig dineren met een uitgebreide wijnkaart en volle reserveringen.' },
+            { id: 'taxi_logistics', name: 'Taxibedrijf & Logistiek', category: 'Transport', code: 'TL', baseCost: 9000000, baseIncome: 2300000, desc: 'Vloot van elektrische taxi’s en regionale pakketdistributie.' },
+            { id: 'construction_co', name: 'Bouwbedrijf', category: 'Vastgoed & Bouw', code: 'BW', baseCost: 25000000, baseIncome: 6200000, desc: 'Realiseert nieuwbouwwijken, kantoorpanden en infrastructuurprojecten.' },
+            { id: 'hotel_chain', name: 'Hotelketen', category: 'Hospitality', code: 'HT', baseCost: 85000000, baseIncome: 21000000, desc: 'Vier- en vijfsterrenhotels in Europese hoofdsteden en zakendistricten.' },
+            { id: 'commercial_bank', name: 'Commerciële Bank', category: 'Financiën', code: 'BK', baseCost: 300000000, baseIncome: 78000000, desc: 'Verstrekt hypotheken, zakelijke kredieten en vermogensbeheer.' },
+            { id: 'airline', name: 'Luchtvaartmaatschappij', category: 'Luchtvaart', code: 'AL', baseCost: 1200000000, baseIncome: 310000000, desc: 'Internationale vloot met intercontinentale passagiers- en vrachtvluchten.' },
+            { id: 'tech_startup', name: 'Tech- & Cloudbedrijf', category: 'Technologie', code: 'TC', baseCost: 5000000000, baseIncome: 1350000000, desc: 'Wereldwijde datacenters, cloudinfrastructuur en enterprise AI-software.' }
+        ];
+
+        const ILLEGAL_JOBS = [
+            { id: 'street_soft', name: 'Straatdealer (Soft)', riskLabel: '0.5% Politie-inval / uur', cost: 2000, income: 3200, desc: 'Kleinschalige straathandel met snel rendement, maar constante politie-aandacht.' },
+            { id: 'street_hard', name: 'Synthetisch Lab & Distributie', riskLabel: '0.5% Politie-inval / uur', cost: 45000, income: 68000, desc: 'Geheime productie op afgelegen locaties. Zeer winstgevend.' },
+            { id: 'gun_dealer', name: 'Ondergrondse Wapenhandelaar', riskLabel: '0.5% Politie-inval / uur', cost: 350000, income: 490000, desc: 'Handel in vuurwapens en gepantserde voertuigen via versleutelde kanalen.' },
+            { id: 'darknet_market', name: 'Darknet Marktplaats', riskLabel: '0.5% Politie-inval / uur', cost: 4500000, income: 6100000, desc: 'Anoniem crypto-handelsplatform in de diepste lagen van het internet.' },
+            { id: 'mafia_family', name: 'Maffia Syndicaat (La Familia)', riskLabel: '0.5% Politie-inval / uur', cost: 65000000, income: 88000000, desc: 'Volledige controle over havens, afpersing en ondergrondse casino’s.' }
+        ];
+
+        const FOOTBALL_PLAYERS = [
+            { id: 'p1', name: 'Kylian Mbappé', pos: 'Aanvaller', rating: 92, price: 18000000, bonusIncome: 1900000 },
+            { id: 'p2', name: 'Erling Haaland', pos: 'Spits', rating: 92, price: 17500000, bonusIncome: 1850000 },
+            { id: 'p3', name: 'Jude Bellingham', pos: 'Middenvelder', rating: 90, price: 15000000, bonusIncome: 1550000 },
+            { id: 'p4', name: 'Lamine Yamal', pos: 'Rechtsbuiten', rating: 89, price: 14000000, bonusIncome: 1480000 },
+            { id: 'p5', name: 'Virgil van Dijk', pos: 'Verdediger', rating: 89, price: 9500000, bonusIncome: 980000 },
+            { id: 'p6', name: 'Kevin De Bruyne', pos: 'Middenvelder', rating: 90, price: 11000000, bonusIncome: 1200000 },
+            { id: 'p7', name: 'Xavi Simons', pos: 'Aanvallende Mid.', rating: 85, price: 7500000, bonusIncome: 790000 },
+            { id: 'p8', name: 'Thibaut Courtois', pos: 'Doelman', rating: 90, price: 8500000, bonusIncome: 890000 },
+            { id: 'p9', name: 'Jeremie Frimpong', pos: 'Rechtsback', rating: 85, price: 6500000, bonusIncome: 680000 },
+            { id: 'p10', name: 'Cody Gakpo', pos: 'Linksbuiten', rating: 84, price: 6000000, bonusIncome: 620000 },
+            { id: 'p11', name: 'Frenkie de Jong', pos: 'Middenvelder', rating: 87, price: 9000000, bonusIncome: 940000 }
+        ];
+
+        // Custom SVG Logos for Crypto & Stocks
+        const CRYPTO_ASSETS = [
+            {
+                id: 'BTC', name: 'Bitcoin', price: 88500,
+                svg: `<svg viewBox="0 0 32 32" class="w-8 h-8"><circle cx="16" cy="16" r="16" fill="#F7931A"/><path fill="#FFF" d="M22.5 14.1c.3-2-1.2-3.1-3.3-3.8l.7-2.7-1.6-.4-.7 2.6c-.4-.1-.9-.2-1.3-.3l.7-2.7-1.6-.4-.7 2.7c-.3-.1-.7-.2-1-.2v-.1l-2.2-.6-.4 1.7s1.2.3 1.2.3c.7.2.8.6.8 1l-.8 3.2c.1 0 .1 0 .2.1h-.2l-1.1 4.5c-.1.2-.3.5-.8.4 0 0-1.2-.3-1.2-.3l-.8 1.9 2.1.5c.4.1.8.2 1.2.3l-.7 2.8 1.6.4.7-2.7c.4.1.9.2 1.3.3l-.7 2.7 1.6.4.7-2.8c2.8.5 4.9.3 5.8-2.2.7-2-.1-3.2-1.5-3.9 1.1-.3 1.9-1 2.1-2.5zm-3.8 5.3c-.5 2-3.9.9-5 .7l.9-3.6c1.1.3 4.6.8 4.1 2.9zm.5-5.4c-.5 1.8-3.3.9-4.2.7l.8-3.2c.9.2 3.9.7 3.4 2.5z"/></svg>`
+            },
+            {
+                id: 'ETH', name: 'Ethereum', price: 3250,
+                svg: `<svg viewBox="0 0 32 32" class="w-8 h-8"><circle cx="16" cy="16" r="16" fill="#627EEA"/><path fill="#FFF" fill-opacity=".6" d="M16.5 4v8.9l7.5 3.3z"/><path fill="#FFF" d="M16.5 4L9 16.2l7.5-3.3z"/><path fill="#FFF" fill-opacity=".6" d="M16.5 22v6l7.5-10.4z"/><path fill="#FFF" d="M16.5 28v-6L9 17.6z"/><path fill="#FFF" fill-opacity=".2" d="M16.5 20.6l7.5-4.4-7.5-3.3z"/><path fill="#FFF" fill-opacity=".6" d="M9 16.2l7.5 4.4v-7.7z"/></svg>`
+            },
+            {
+                id: 'SOL', name: 'Solana', price: 195,
+                svg: `<svg viewBox="0 0 32 32" class="w-8 h-8"><circle cx="16" cy="16" r="16" fill="#14F195"/><path fill="#09090f" d="M9.5 19.5h11l2 2.5h-11l-2-2.5zm0-4.8h13l-2 2.5h-13l2-2.5zm2-4.7h11l-2 2.5h-11l2-2.5z"/></svg>`
+            },
+            {
+                id: 'XRP', name: 'Ripple', price: 2.35,
+                svg: `<svg viewBox="0 0 32 32" class="w-8 h-8"><circle cx="16" cy="16" r="16" fill="#23292F"/><path fill="#FFF" d="M22.5 10h2.3l-4.8 4.7c-2.2 2.1-5.8 2.1-8 0L7.2 10h2.3l3.6 3.5c1.6 1.5 4.2 1.5 5.8 0L22.5 10zm-13 12H7.2l4.8-4.7c2.2-2.1 5.8-2.1 8 0l4.8 4.7h-2.3l-3.6-3.5c-1.6-1.5-4.2-1.5-5.8 0L9.5 22z"/></svg>`
+            },
+            {
+                id: 'DOGE', name: 'Dogecoin', price: 0.38,
+                svg: `<svg viewBox="0 0 32 32" class="w-8 h-8"><circle cx="16" cy="16" r="16" fill="#C2A633"/><text x="16" y="22" text-anchor="middle" fill="#FFF" font-weight="bold" font-size="16">Ð</text></svg>`
+            }
+        ];
+
+        const STOCK_ASSETS = [
+            {
+                id: 'NIKE', name: 'Nike Inc.', price: 82, divPerHour: 1.4,
+                svg: `<svg viewBox="0 0 32 32" class="w-8 h-8"><rect width="32" height="32" rx="8" fill="#111"/><path fill="#FFF" d="M9.5 19.8c-1.3.4-2.3-.2-2-1.5.2-.9 1.2-2.4 2.2-3.5-.4 1.2-.2 2.1.7 2.3 1 .2 2.9-.3 6.2-1.3l8.9-2.8-11.2 4.9c-2.3 1-3.8 1.6-4.8 1.9z"/></svg>`
+            },
+            {
+                id: 'MCD', name: "McDonald's", price: 295, divPerHour: 4.8,
+                svg: `<svg viewBox="0 0 32 32" class="w-8 h-8"><rect width="32" height="32" rx="8" fill="#DA291C"/><path fill="none" stroke="#FFC72C" stroke-width="2.6" stroke-linecap="round" d="M8.5 23V13c0-3 1.5-4.5 3.5-4.5s3.5 1.5 3.5 4.5v10m0-10c0-3 1.5-4.5 3.5-4.5s3.5 1.5 3.5 4.5v10"/></svg>`
+            },
+            {
+                id: 'AAPL', name: 'Apple Inc.', price: 235, divPerHour: 3.5,
+                svg: `<svg viewBox="0 0 32 32" class="w-8 h-8"><rect width="32" height="32" rx="8" fill="#1f2937"/><path fill="#FFF" d="M20.2 16.6c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.1.8-.6 0-1.6-.7-2.7-.7-1.4 0-2.7.8-3.4 2-1.5 2.5-.4 6.2 1 8.2.7 1 1.5 2.1 2.6 2 1 0 1.4-.7 2.7-.7 1.2 0 1.6.7 2.7.7 1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3-.1 0-2.2-.8-2.2-3.1zM18.1 10.3c.6-.7 1-1.7.9-2.7-.8 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6.9.1 1.9-.5 2.5-1.2z"/></svg>`
+            },
+            {
+                id: 'TSLA', name: 'Tesla Motors', price: 345, divPerHour: 4.1,
+                svg: `<svg viewBox="0 0 32 32" class="w-8 h-8"><rect width="32" height="32" rx="8" fill="#E31937"/><path fill="#FFF" d="M16 24l-2.2-11.2c-2.5 0-4.6.5-5.8 1.5l-.8-1.8c2-1.4 4.8-2 8.8-2s6.8.6 8.8 2l-.8 1.8c-1.2-1-3.3-1.5-5.8-1.5L16 24z"/></svg>`
+            },
+            {
+                id: 'NVDA', name: 'NVIDIA Corp.', price: 142, divPerHour: 2.9,
+                svg: `<svg viewBox="0 0 32 32" class="w-8 h-8"><rect width="32" height="32" rx="8" fill="#76B900"/><path fill="#FFF" d="M8 16c2.5-4 6-6 10-6 3.5 0 6 2 6 5s-2.5 5-6 5c-2.5 0-4.5-1.5-4.5-3.5 0-1.5 1.2-2.5 2.8-2.5 1.2 0 2.2.8 2.2 1.8 0 .8-.6 1.4-1.4 1.4"/></svg>`
+            },
+            {
+                id: 'AMZN', name: 'Amazon.com', price: 215, divPerHour: 3.1,
+                svg: `<svg viewBox="0 0 32 32" class="w-8 h-8"><rect width="32" height="32" rx="8" fill="#FF9900"/><path fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" d="M8 19c4.5 3 11.5 3 16 0m-2-1.5l2.5 1.2-1 2.6"/></svg>`
+            }
+        ];
+
+        const LUXURY_ITEMS = [
+            // Huizen
+            { id: 'house_apt', cat: 'Huizen', name: 'Modern Penthouse Amsterdam', basePrice: 1250000, code: 'PH' },
+            { id: 'house_villa', cat: 'Huizen', name: 'Luxe Villa Ibiza met Infinity Pool', basePrice: 8500000, code: 'VL' },
+            { id: 'house_castle', cat: 'Huizen', name: 'Historisch Kasteel in Frankrijk', basePrice: 42000000, code: 'KS' },
+            // Auto's (ook bruikbaar als voorraad voor autowebshop!)
+            { id: 'car_porsche', cat: "Auto's", name: 'Porsche 911 GT3 RS', basePrice: 320000, code: '911', isCar: true },
+            { id: 'car_ferrari', cat: "Auto's", name: 'Ferrari SF90 Stradale', basePrice: 580000, code: 'SF90', isCar: true },
+            { id: 'car_bugatti', cat: "Auto's", name: 'Bugatti Chiron Super Sport', basePrice: 3800000, code: 'BUG', isCar: true },
+            // Boten
+            { id: 'boat_yacht', cat: 'Boten', name: 'Riva 88 Folgore Sportjacht', basePrice: 7200000, code: 'RV' },
+            { id: 'boat_mega', cat: 'Boten', name: '110m Superjacht met Helidek', basePrice: 145000000, code: 'SJ' },
+            // Vliegtuigen
+            { id: 'plane_jet', cat: 'Vliegtuigen', name: 'Gulfstream G700 Privéjet', basePrice: 78000000, code: 'G700' },
+            { id: 'plane_airbus', cat: 'Vliegtuigen', name: 'VIP Airbus ACJ350 Paleis', basePrice: 310000000, code: 'ACJ' },
+            // Schilderijen
+            { id: 'art_vangogh', cat: 'Schilderijen', name: 'Zeldzaam Meesterwerk (19e Eeuw)', basePrice: 28000000, code: 'ART' },
+            { id: 'art_picasso', cat: 'Schilderijen', name: 'Kubistisch Topstuk op Doek', basePrice: 64000000, code: 'KUB' },
+            // Juwelen & Gouden Muntstukken
+            { id: 'jewel_diamond', cat: 'Juwelen & Goud', name: '25-Karaats Blauwe Diamant', basePrice: 14500000, code: 'DIA' },
+            { id: 'gold_coins', cat: 'Juwelen & Goud', name: 'Kist Zeldzame Gouden Muntstukken', basePrice: 250000, code: 'AU' }
+        ];
+
+        // Top 100 Richest People in the World (2026 Billionaire Benchmarks in EUR)
+        const TOP_100_BILLIONAIRES = [
+            { name: "Elon Musk", company: "Tesla, SpaceX, xAI", worth: 432000000000 },
+            { name: "Jeff Bezos", company: "Amazon, Blue Origin", worth: 238000000000 },
+            { name: "Mark Zuckerberg", company: "Meta Platforms", worth: 215000000000 },
+            { name: "Larry Ellison", company: "Oracle", worth: 204000000000 },
+            { name: "Bernard Arnault & Familie", company: "LVMH", worth: 176000000000 },
+            { name: "Larry Page", company: "Alphabet / Google", worth: 158000000000 },
+            { name: "Sergey Brin", company: "Alphabet / Google", worth: 149000000000 },
+            { name: "Warren Buffett", company: "Berkshire Hathaway", worth: 146000000000 },
+            { name: "Bill Gates", company: "Microsoft", worth: 138000000000 },
+            { name: "Steve Ballmer", company: "Microsoft, LA Clippers", worth: 134000000000 },
+            { name: "Jensen Huang", company: "NVIDIA", worth: 128000000000 },
+            { name: "Michael Dell", company: "Dell Technologies", worth: 98000000000 },
+            { name: "Mukesh Ambani", company: "Reliance Industries", worth: 96000000000 },
+            { name: "Amancio Ortega", company: "Inditex / Zara", worth: 94000000000 },
+            { name: "Jim Walton", company: "Walmart", worth: 89000000000 },
+            { name: "Rob Walton", company: "Walmart", worth: 87000000000 },
+            { name: "Alice Walton", company: "Walmart", worth: 86000000000 },
+            { name: "Françoise Bettencourt Meyers", company: "L'Oréal", worth: 82000000000 },
+            { name: "Carlos Slim Helú", company: "América Móvil", worth: 81000000000 },
+            { name: "Gautam Adani", company: "Adani Group", worth: 76000000000 },
+            { name: "Michael Bloomberg", company: "Bloomberg LP", worth: 74000000000 },
+            { name: "Julia Koch & Familie", company: "Koch Industries", worth: 68000000000 },
+            { name: "Charles Koch", company: "Koch Industries", worth: 62000000000 },
+            { name: "Zhong Shanshan", company: "Nongfu Spring", worth: 56000000000 },
+            { name: "Prajogo Pangestu", company: "Barito Pacific", worth: 52000000000 },
+            { name: "Zhang Yiming", company: "ByteDance / TikTok", worth: 46000000000 },
+            { name: "Tadashi Yanai", company: "Fast Retailing / Uniqlo", worth: 44000000000 },
+            { name: "Ma Huateng", company: "Tencent", worth: 42000000000 },
+            { name: "Giovanni Ferrero", company: "Ferrero Group", worth: 40500000000 },
+            { name: "Mark Mateschitz", company: "Red Bull", worth: 38000000000 },
+            { name: "Stephen Schwarzman", company: "Blackstone", worth: 37500000000 },
+            { name: "Colin Huang", company: "PDD Holdings / Temu", worth: 36800000000 },
+            { name: "Jacqueline Mars", company: "Mars Inc.", worth: 36000000000 },
+            { name: "John Mars", company: "Mars Inc.", worth: 36000000000 },
+            { name: "Ken Griffin", company: "Citadel", worth: 35500000000 },
+            { name: "Dieter Schwarz", company: "Schwarz Gruppe (Lidl)", worth: 35000000000 },
+            { name: "Klaus-Michael Kühne", company: "Kühne + Nagel", worth: 34500000000 },
+            { name: "Phil Knight & Familie", company: "Nike", worth: 34000000000 },
+            { name: "Alain Wertheimer", company: "Chanel", worth: 33500000000 },
+            { name: "Gérard Wertheimer", company: "Chanel", worth: 33500000000 },
+            { name: "MacKenzie Scott", company: "Amazon / Filantropie", worth: 33000000000 },
+            { name: "Miriam Adelson", company: "Las Vegas Sands", worth: 31500000000 },
+            { name: "François Pinault", company: "Kering (Gucci)", worth: 30000000000 },
+            { name: "Shiv Nadar", company: "HCL Technologies", worth: 29500000000 },
+            { name: "Gina Rinehart", company: "Hancock Prospecting", worth: 29000000000 },
+            { name: "Thomas Peterffy", company: "Interactive Brokers", worth: 28500000000 },
+            { name: "Masayoshi Son", company: "SoftBank", worth: 28000000000 },
+            { name: "Savitri Jindal", company: "Jindal Group", worth: 27800000000 },
+            { name: "Abigail Johnson", company: "Fidelity Investments", worth: 27500000000 },
+            { name: "Changpeng Zhao", company: "Binance", worth: 27000000000 },
+            { name: "Reinhold Würth", company: "Würth Gruppe", worth: 26500000000 },
+            { name: "Germán Larrea Mota Velasco", company: "Grupo México", worth: 26000000000 },
+            { name: "Leonard Lauder", company: "Estée Lauder", worth: 25500000000 },
+            { name: "William Lei Ding", company: "NetEase", worth: 25200000000 },
+            { name: "Lee Jae-yong", company: "Samsung Electronics", worth: 24800000000 },
+            { name: "Gianluigi Aponte", company: "MSC Shipping", worth: 24500000000 },
+            { name: "Rafaela Aponte-Diamant", company: "MSC Shipping", worth: 24500000000 },
+            { name: "Stefan Quandt", company: "BMW", worth: 24000000000 },
+            { name: "Susanne Klatten", company: "BMW, Altana", worth: 23800000000 },
+            { name: "Dilip Shanghvi", company: "Sun Pharmaceutical", worth: 23500000000 },
+            { name: "Low Tuck Kwong", company: "Bayan Resources", worth: 23200000000 },
+            { name: "Vagit Alekperov", company: "Lukoil", worth: 22900000000 },
+            { name: "Lukas Walton", company: "Walmart", worth: 22500000000 },
+            { name: "Eduardo Saverin", company: "Meta Platforms", worth: 22200000000 },
+            { name: "Len Blavatnik", company: "Access Industries", worth: 22000000000 },
+            { name: "He Xiangjian", company: "Midea Group", worth: 21800000000 },
+            { name: "Takemitsu Takizaki", company: "Keyence", worth: 21500000000 },
+            { name: "Iris Fontbona & Familie", company: "Antofagasta", worth: 21200000000 },
+            { name: "Charlene de Carvalho-Heineken", company: "Heineken (NL)", worth: 20800000000 },
+            { name: "Daniel Gilbert", company: "Rocket Companies", worth: 20500000000 },
+            { name: "Eric Schmidt", company: "Google", worth: 20200000000 },
+            { name: "Donald Bren", company: "Irvine Company", worth: 19800000000 },
+            { name: "Cyrus Poonawalla", company: "Serum Institute", worth: 19500000000 },
+            { name: "Andrey Melnichenko", company: "EuroChem", worth: 19200000000 },
+            { name: "Rupert Murdoch", company: "News Corp, Fox", worth: 19000000000 },
+            { name: "Vladimir Lisin", company: "NLMK", worth: 18800000000 },
+            { name: "Leonid Mikhelson", company: "Novatek", worth: 18500000000 },
+            { name: "Kumar Birla", company: "Aditya Birla Group", worth: 18300000000 },
+            { name: "Emmanuel Besnier", company: "Lactalis", worth: 18000000000 },
+            { name: "Jack Ma", company: "Alibaba Group", worth: 17800000000 },
+            { name: "Alexey Mordashov", company: "Severstal", worth: 17500000000 },
+            { name: "Steve Cohen", company: "Point72 Asset Mgmt", worth: 17300000000 },
+            { name: "David Tepper", company: "Appaloosa Management", worth: 17000000000 },
+            { name: "Robert Kuok", company: "Kuok Group", worth: 16800000000 },
+            { name: "Carl Icahn", company: "Icahn Enterprises", worth: 16500000000 },
+            { name: "Ray Dalio", company: "Bridgewater Associates", worth: 16200000000 },
+            { name: "Laurene Powell Jobs", company: "Apple, Disney", worth: 16000000000 },
+            { name: "Gennady Timchenko", company: "Volga Group", worth: 15800000000 },
+            { name: "Jorge Paulo Lemann", company: "AB InBev", worth: 15500000000 },
+            { name: "Li Ka-shing", company: "CK Hutchison", worth: 15300000000 },
+            { name: "Lee Shau Kee", company: "Henderson Land", worth: 15100000000 },
+            { name: "Radhakishan Damani", company: "Avenue Supermarts", worth: 14900000000 },
+            { name: "Lakshmi Mittal", company: "ArcelorMittal", worth: 14700000000 },
+            { name: "Stefan Persson", company: "H&M", worth: 14500000000 },
+            { name: "Theo Albrecht Jr.", company: "Aldi Nord", worth: 14300000000 },
+            { name: "Beate Heister", company: "Aldi Süd", worth: 14100000000 },
+            { name: "Harold Hamm", company: "Continental Resources", worth: 13900000000 },
+            { name: "George Kaiser", company: "BOK Financial", worth: 13700000000 },
+            { name: "Hank & Doug Meijer", company: "Meijer Supermarkets", worth: 13500000000 },
+            { name: "Frits Goldschmeding Familie", company: "Randstad (NL)", worth: 13200000000 }
+        ];
+
+        // =========================================================================
+        // 2. GAME STATE & PERSISTENCE
+        // =========================================================================
+
+        const defaultState = {
+            balance: 0,
+            clickLevel: 1,
+            businesses: {}, // id -> count
+            illegalJobs: {}, // id -> count
+            footballClub: {
+                founded: false,
+                name: 'FC RichMan United',
+                players: [] // array of player ids
+            },
+            websites: [], // { id, name, type, prompt, incomePerHour, themeColor }
+            cryptoHoldings: { BTC: 0, ETH: 0, SOL: 0, XRP: 0, DOGE: 0 },
+            cryptoPrices: { BTC: 88500, ETH: 3250, SOL: 195, XRP: 2.35, DOGE: 0.38 },
+            stockHoldings: { NIKE: 0, MCD: 0, AAPL: 0, TSLA: 0, NVDA: 0, AMZN: 0 },
+            stockPrices: { NIKE: 82, MCD: 295, AAPL: 235, TSLA: 345, NVDA: 142, AMZN: 215 },
+            luxuryHoldings: {}, // id -> { count, currentPrice }
+            casinoTokens: 0,
+            hackingSkill: 1,
+            hackingTutorialDone: false,
+            hackingEarned: 0,
+            inbox: [], // { id, title, desc, costToFix, penaltyPerHour, resolved }
+            profitHistory: [120, 450, 380, 920, 1450, 2100, 1980, 3400, 4800, 6200],
+            chartMode: 'line' // 'line' or 'bar'
+        };
+
+        let state = loadState();
+        let activeTab = 'dashboard';
+
+        // Initialize luxury prices if missing
+        LUXURY_ITEMS.forEach(item => {
+            if (!state.luxuryHoldings[item.id]) {
+                state.luxuryHoldings[item.id] = { count: 0, currentPrice: item.basePrice };
+            }
+        });
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem('richman_empire_save_v1');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return { ...defaultState, ...parsed };
+                }
+            } catch (e) {
+                console.error('Save load failed', e);
+            }
+            return JSON.parse(JSON.stringify(defaultState));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('richman_empire_save_v1', JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        // =========================================================================
+        // 3. FORMATTING & CORE CALCULATIONS
+        // =========================================================================
+
+        function formatEuro(amount, decimals = 0) {
+            const isNeg = amount < 0;
+            const abs = Math.abs(amount);
+            let formatted = '';
+
+            if (abs >= 1e12) formatted = (abs / 1e12).toFixed(2) + ' T';
+            else if (abs >= 1e9) formatted = (abs / 1e9).toFixed(2) + ' B';
+            else if (abs >= 1e6) formatted = (abs / 1e6).toFixed(2) + ' M';
+            else if (abs >= 10000) formatted = abs.toLocaleString('nl-NL', { maximumFractionDigits: 0 });
+            else formatted = abs.toLocaleString('nl-NL', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
+            return (isNeg ? '-€ ' : '€ ') + formatted;
+        }
+
+        function getClickPower() {
+            const upg = CLICK_UPGRADES.find(u => u.level === state.clickLevel);
+            return upg ? upg.income : 1;
+        }
+
+        function getHourlyIncome() {
+            let total = 0;
+
+            // Legal businesses
+            LEGAL_BUSINESSES.forEach(b => {
+                const count = state.businesses[b.id] || 0;
+                total += count * b.baseIncome;
+            });
+
+            // Illegal jobs
+            ILLEGAL_JOBS.forEach(j => {
+                const count = state.illegalJobs[j.id] || 0;
+                total += count * j.income;
+            });
+
+            // Football club
+            if (state.footballClub.founded) {
+                total += 1500000; // Base stadium & sponsor income
+                state.footballClub.players.forEach(pid => {
+                    const p = FOOTBALL_PLAYERS.find(x => x.id === pid);
+                    if (p) total += p.bonusIncome;
+                });
+            }
+
+            // Websites
+            state.websites.forEach(w => {
+                total += w.incomePerHour;
+            });
+
+            // Stock dividends
+            STOCK_ASSETS.forEach(s => {
+                const qty = state.stockHoldings[s.id] || 0;
+                total += qty * s.divPerHour;
+            });
+
+            // Subtract unresolved inbox complaint penalties
+            state.inbox.forEach(msg => {
+                if (!msg.resolved) {
+                    total -= msg.penaltyPerHour;
+                }
+            });
+
+            // Debt interest penalty (2% of debt per hour)
+            if (state.balance < 0) {
+                total -= Math.abs(state.balance) * 0.02;
+            }
+
+            return total;
+        }
+
+        function getNetWorth() {
+            let nw = state.balance;
+
+            // Business asset value (70% of purchase cost)
+            LEGAL_BUSINESSES.forEach(b => {
+                nw += (state.businesses[b.id] || 0) * (b.baseCost * 0.7);
+            });
+
+            // Football club
+            if (state.footballClub.founded) {
+                nw += 40000000;
+                state.footballClub.players.forEach(pid => {
+                    const p = FOOTBALL_PLAYERS.find(x => x.id === pid);
+                    if (p) nw += p.price;
+                });
+            }
+
+            // Websites
+            nw += state.websites.length * 500000000;
+
+            // Crypto
+            CRYPTO_ASSETS.forEach(c => {
+                nw += (state.cryptoHoldings[c.id] || 0) * (state.cryptoPrices[c.id] || c.price);
+            });
+
+            // Stocks
+            STOCK_ASSETS.forEach(s => {
+                nw += (state.stockHoldings[s.id] || 0) * (state.stockPrices[s.id] || s.price);
+            });
+
+            // Luxury items
+            LUXURY_ITEMS.forEach(item => {
+                const h = state.luxuryHoldings[item.id];
+                if (h) nw += h.count * h.currentPrice;
+            });
+
+            // Casino tokens (€10 per token)
+            nw += state.casinoTokens * 10;
+
+            return nw;
+        }
+
+        function getPlayerRank() {
+            const nw = getNetWorth();
+            let rank = 1;
+            for (const person of TOP_100_BILLIONAIRES) {
+                if (nw < person.worth) rank++;
+                else break;
+            }
+            return rank;
+        }
+
+        function showToast(title, message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const colors = {
+                success: 'border-emerald-500/60 bg-emerald-950/90 text-emerald-100',
+                error: 'border-red-500/60 bg-red-950/90 text-red-100',
+                warning: 'border-amber-500/60 bg-amber-950/90 text-amber-100',
+                info: 'border-purple-500/60 bg-[#181828]/95 text-gray-100'
+            };
+            el.className = `pointer-events-auto p-3.5 rounded-xl border shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+            el.innerHTML = `
+                <div class="font-bold text-xs uppercase tracking-wide">${title}</div>
+                <div class="text-xs opacity-90 mt-0.5">${message}</div>
+            `;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateX(20px)';
+                setTimeout(() => el.remove(), 300);
+            }, 3600);
+        }
+
+        // =========================================================================
+        // 4. NAVIGATION SETUP
+        // =========================================================================
+
+        const NAV_ITEMS = [
+            {
+                id: 'dashboard', label: 'Dashboard',
+                svg: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>`
+            },
+            {
+                id: 'businesses', label: 'Bedrijven & Club',
+                svg: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`
+            },
+            {
+                id: 'websites', label: 'AI Website Studio',
+                svg: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>`
+            },
+            {
+                id: 'hacking', label: 'Hacken & Lab',
+                svg: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>`
+            },
+            {
+                id: 'illegal', label: 'Onderwereld',
+                svg: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`
+            },
+            {
+                id: 'invest', label: 'Crypto & Aandelen',
+                svg: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>`
+            },
+            {
+                id: 'luxury', label: 'Luxe & Bezit',
+                svg: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>`
+            },
+            {
+                id: 'casino', label: 'VIP Casino',
+                svg: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+            },
+            {
+                id: 'forbes', label: 'Top 100 Rijksten',
+                svg: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>`
+            },
+            {
+                id: 'inbox', label: 'Klachten & Inbox',
+                svg: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>`
+            }
+        ];
+
+        function renderNavigation() {
+            const desktopNav = document.getElementById('desktop-nav');
+            const mobileNav = document.getElementById('mobile-nav');
+            const unreadCount = state.inbox.filter(m => !m.resolved).length;
+
+            desktopNav.innerHTML = NAV_ITEMS.map(item => {
+                const active = activeTab === item.id;
+                const badge = (item.id === 'inbox' && unreadCount > 0)
+                    ? `<span class="ml-auto px-2 py-0.5 text-[10px] font-bold rounded-full bg-red-500 text-white">${unreadCount}</span>`
+                    : '';
+                return `
+                    <button onclick="switchTab('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${active ? 'bg-gradient-to-r from-purple-600/30 to-indigo-600/10 text-white border border-purple-500/40 shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}">
+                        ${item.svg}
+                        <span>${item.label}</span>
+                        ${badge}
+                    </button>
+                `;
+            }).join('');
+
+            mobileNav.innerHTML = NAV_ITEMS.map(item => {
+                const active = activeTab === item.id;
+                const dot = (item.id === 'inbox' && unreadCount > 0)
+                    ? `<span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500"></span>`
+                    : '';
+                return `
+                    <button onclick="switchTab('${item.id}')" class="relative flex flex-col items-center justify-center px-3 py-1.5 rounded-xl min-w-[64px] transition ${active ? 'bg-purple-600/25 text-purple-300 border border-purple-500/40' : 'text-gray-400'}">
+                        ${item.svg}
+                        <span class="text-[10px] font-medium mt-1 whitespace-nowrap">${item.label.split(' ')[0]}</span>
+                        ${dot}
+                    </button>
+                `;
+            }).join('');
+
+            const hdrBadge = document.getElementById('inbox-badge');
+            if (hdrBadge) {
+                if (unreadCount > 0) {
+                    hdrBadge.classList.remove('hidden');
+                    hdrBadge.textContent = unreadCount;
+                } else {
+                    hdrBadge.classList.add('hidden');
+                }
+            }
+        }
+
+        function switchTab(tabId) {
+            activeTab = tabId;
+            renderNavigation();
+            renderActiveView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateHeaderStats() {
+            const balEl = document.getElementById('hdr-balance');
+            const incEl = document.getElementById('hdr-income');
+            const nwEl = document.getElementById('hdr-networth');
+            const rankEl = document.getElementById('hdr-rank');
+            const debtBanner = document.getElementById('debt-banner');
+
+            const income = getHourlyIncome();
+            const nw = getNetWorth();
+            const rank = getPlayerRank();
+
+            balEl.textContent = formatEuro(state.balance, state.balance < 1000 ? 2 : 0);
+            balEl.className = state.balance < 0
+                ? 'text-lg sm:text-2xl font-extrabold text-red-500 tracking-tight'
+                : 'text-lg sm:text-2xl font-extrabold text-white tracking-tight';
+
+            incEl.textContent = (income >= 0 ? '+' : '') + formatEuro(income, 0) + ' / uur';
+            incEl.className = income >= 0
+                ? 'text-sm sm:text-lg font-bold text-emerald-400'
+                : 'text-sm sm:text-lg font-bold text-red-400';
+
+            nwEl.textContent = formatEuro(nw, 0);
+            if (rankEl) rankEl.textContent = `#${rank}`;
+
+            if (state.balance < 0) debtBanner.classList.remove('hidden');
+            else debtBanner.classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 5. VIEW RENDERERS
+        // =========================================================================
+
+        function renderActiveView() {
+            const container = document.getElementById('main-content');
+            switch (activeTab) {
+                case 'dashboard': renderDashboard(container); break;
+                case 'businesses': renderBusinesses(container); break;
+                case 'websites': renderWebsiteBuilder(container); break;
+                case 'hacking': renderHackingLab(container); break;
+                case 'illegal': renderIllegalJobs(container); break;
+                case 'invest': renderInvestments(container); break;
+                case 'luxury': renderLuxury(container); break;
+                case 'casino': renderCasino(container); break;
+                case 'forbes': renderForbesTop100(container); break;
+                case 'inbox': renderInbox(container); break;
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // VIEW 1: DASHBOARD (CLICKER + LINE/BAR PROFIT CHARTS)
+        // -------------------------------------------------------------------------
+        function renderDashboard(container) {
+            const clickPower = getClickPower();
+            const nextUpgrade = CLICK_UPGRADES.find(u => u.level === state.clickLevel + 1);
+            const unresolvedCount = state.inbox.filter(m => !m.resolved).length;
+
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <!-- Top Grid: Clicker + Profit Analytics Chart -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        
+                        <!-- Left: Tactile Fintech Clicker Card -->
+                        <div class="lg:col-span-5 glass-panel rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
+                            <div class="absolute -top-20 -right-20 w-48 h-48 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+                            
+                            <div>
+                                <div class="flex items-center justify-between">
+                                    <span class="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-semibold">
+                                        Niveau ${state.clickLevel} • ${formatEuro(clickPower)} / klik
+                                    </span>
+                                    <span class="text-xs text-gray-400">Tik om te verdienen</span>
+                                </div>
+                                <h2 class="text-xl font-bold text-white mt-3">Kapitaal Generator</h2>
+                                <p class="text-xs text-gray-400 mt-1">Bouw je startkapitaal op of upgrade je klikkracht tot €100 per tik.</p>
+                            </div>
+
+                            <!-- Big Click Button -->
+                            <div class="my-7 flex justify-center">
+                                <button onclick="handleMoneyClick(event)" class="click-pulse w-44 h-44 sm:w-48 sm:h-48 rounded-full bg-gradient-to-br from-purple-600 via-indigo-600 to-emerald-500 p-1 shadow-2xl neon-purple-glow cursor-pointer select-none group">
+                                    <div class="w-full h-full rounded-full bg-[#10101c] group-hover:bg-[#151526] transition flex flex-col items-center justify-center border border-white/10">
+                                        <span class="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white to-emerald-300">
+                                            +${formatEuro(clickPower)}
+                                        </span>
+                                        <span class="text-[11px] uppercase tracking-widest text-purple-300 mt-1 font-semibold">TIK HIER</span>
+                                    </div>
+                                </button>
+                            </div>
+
+                            <!-- Upgrade Progress -->
+                            <div class="bg-obsidian/80 border border-white/10 rounded-xl p-4">
+                                ${nextUpgrade ? `
+                                    <div class="flex items-center justify-between gap-3">
+                                        <div>
+                                            <div class="text-xs text-gray-400">Volgende Upgrade (${nextUpgrade.label})</div>
+                                            <div class="text-sm font-bold text-white">Naar <span class="text-emerald-400">${formatEuro(nextUpgrade.income)} / klik</span></div>
+                                        </div>
+                                        <button onclick="upgradeClickPower()" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-bold text-xs text-white shadow-lg transition">
+                                            Upgrade (${formatEuro(nextUpgrade.cost)})
+                                        </button>
+                                    </div>
+                                ` : `
+                                    <div class="text-center text-xs font-bold text-emerald-400 py-1">
+                                        MAXIMALE KLIKKRACHT BEREIKT (€100 / KLIK)
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+
+                        <!-- Right: Profit Analytics (Line Chart & Bar Chart Toggle) -->
+                        <div class="lg:col-span-7 glass-panel rounded-2xl p-6 flex flex-col justify-between">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <h2 class="text-lg font-bold text-white">Winst & Groei Analyse</h2>
+                                    <p class="text-xs text-gray-400">Live overzicht van je winstontwikkeling (omhoog & omlaag)</p>
+                                </div>
+                                <div class="flex items-center bg-obsidian p-1 rounded-xl border border-white/10">
+                                    <button onclick="setChartMode('line')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.chartMode === 'line' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:text-white'}">
+                                        Lijngrafiek
+                                    </button>
+                                    <button onclick="setChartMode('bar')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.chartMode === 'bar' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:text-white'}">
+                                        Staafdiagram
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Canvas Wrapper -->
+                            <div class="relative w-full h-64 bg-obsidian/60 rounded-xl border border-white/5 p-3">
+                                <canvas id="profit-chart-canvas" class="w-full h-full"></canvas>
+                            </div>
+
+                            <!-- Quick Summary Cards -->
+                            <div class="grid grid-cols-3 gap-3 mt-4">
+                                <div class="p-3 rounded-xl bg-white/5 border border-white/5">
+                                    <span class="text-[11px] text-gray-400 block">Actieve Bedrijven</span>
+                                    <span class="text-base font-bold text-white">${Object.values(state.businesses).reduce((a,b)=>a+b,0) + (state.footballClub.founded ? 1 : 0) + state.websites.length}</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-white/5 border border-white/5">
+                                    <span class="text-[11px] text-gray-400 block">Onderwereld Ops</span>
+                                    <span class="text-base font-bold text-amber-400">${Object.values(state.illegalJobs).reduce((a,b)=>a+b,0)}</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-white/5 border border-white/5 cursor-pointer hover:border-purple-500/40" onclick="switchTab('inbox')">
+                                    <span class="text-[11px] text-gray-400 block">Open Klachten</span>
+                                    <span class="text-base font-bold ${unresolvedCount > 0 ? 'text-red-400' : 'text-emerald-400'}">${unresolvedCount}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Empire Shortcuts -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <button onclick="switchTab('businesses')" class="glass-panel hover:border-purple-500/40 p-4 rounded-2xl text-left transition group">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-xs mb-3">FC</div>
+                            <div class="font-bold text-sm text-white group-hover:text-purple-300">Voetbalteam (€40M)</div>
+                            <div class="text-xs text-gray-400 mt-0.5">Koop topspelers & win</div>
+                        </button>
+                        <button onclick="switchTab('websites')" class="glass-panel hover:border-purple-500/40 p-4 rounded-2xl text-left transition group">
+                            <div class="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 font-bold text-xs mb-3">WEB</div>
+                            <div class="font-bold text-sm text-white group-hover:text-purple-300">AI Website Studio</div>
+                            <div class="text-xs text-gray-400 mt-0.5">Bouw & codeer sites (€500M)</div>
+                        </button>
+                        <button onclick="switchTab('hacking')" class="glass-panel hover:border-purple-500/40 p-4 rounded-2xl text-left transition group">
+                            <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-bold text-xs mb-3">DEV</div>
+                            <div class="font-bold text-sm text-white group-hover:text-purple-300">Hacken & Draadjes</div>
+                            <div class="text-xs text-gray-400 mt-0.5">Leer coderen & kraak kluizen</div>
+                        </button>
+                        <button onclick="switchTab('casino')" class="glass-panel hover:border-purple-500/40 p-4 rounded-2xl text-left transition group">
+                            <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold text-xs mb-3">VIP</div>
+                            <div class="font-bold text-sm text-white group-hover:text-purple-300">Roulette & Casino</div>
+                            <div class="text-xs text-gray-400 mt-0.5">Zet tokens in op het rad</div>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            drawProfitChart();
+        }
+
+        function handleMoneyClick(e) {
+            const amount = getClickPower();
+            state.balance += amount;
+            updateHeaderStats();
+            saveState();
+
+            // Floating +€ visual effect
+            const floater = document.createElement('div');
+            floater.className = 'floating-cash text-lg';
+            floater.textContent = `+${formatEuro(amount)}`;
+            const x = e.clientX || (window.innerWidth / 2);
+            const y = e.clientY || (window.innerHeight / 2);
+            floater.style.left = (x - 20) + 'px';
+            floater.style.top = (y - 20) + 'px';
+            document.body.appendChild(floater);
+            setTimeout(() => floater.remove(), 850);
+        }
+
+        function upgradeClickPower() {
+            const next = CLICK_UPGRADES.find(u => u.level === state.clickLevel + 1);
+            if (!next) return;
+            if (state.balance < next.cost) {
+                showToast('Onvoldoende Saldo', `Je hebt ${formatEuro(next.cost)} nodig voor deze upgrade.`, 'error');
+                return;
+            }
+            state.balance -= next.cost;
+            state.clickLevel = next.level;
+            saveState();
+            updateHeaderStats();
+            renderActiveView();
+            showToast('Klikkracht Geüpgraded!', `Je verdient nu ${formatEuro(next.income)} per tik!`, 'success');
+        }
+
+        function setChartMode(mode) {
+            state.chartMode = mode;
+            saveState();
+            renderActiveView();
+        }
+
+        function drawProfitChart() {
+            const canvas = document.getElementById('profit-chart-canvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width - 24;
+            canvas.height = rect.height - 24;
+
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const data = state.profitHistory;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const maxVal = Math.max(...data, 10);
+            const minVal = Math.min(...data, 0);
+            const range = (maxVal - minVal) || 1;
+            const padTop = 28;
+            const padBottom = 24;
+            const padLeft = 14;
+            const padRight = 14;
+            const chartH = h - padTop - padBottom;
+            const chartW = w - padLeft - padRight;
+
+            // Subtle horizontal grid lines
+            ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const gy = padTop + (chartH / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, gy);
+                ctx.lineTo(w - padRight, gy);
+                ctx.stroke();
+            }
+
+            if (state.chartMode === 'line') {
+                // Smooth glowing fintech line chart
+                const points = data.map((val, idx) => ({
+                    x: padLeft + (chartW / (data.length - 1)) * idx,
+                    y: padTop + chartH - ((val - minVal) / range) * chartH,
+                    val
+                }));
+
+                // Gradient fill beneath line
+                const grad = ctx.createLinearGradient(0, padTop, 0, h - padBottom);
+                grad.addColorStop(0, 'rgba(139, 92, 246, 0.38)');
+                grad.addColorStop(1, 'rgba(139, 92, 246, 0.0)');
+
+                ctx.beginPath();
+                ctx.moveTo(points[0].x, h - padBottom);
+                points.forEach(p => ctx.lineTo(p.x, p.y));
+                ctx.lineTo(points[points.length - 1].x, h - padBottom);
+                ctx.closePath();
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                // Main line
+                ctx.beginPath();
+                ctx.moveTo(points[0].x, points[0].y);
+                for (let i = 1; i < points.length; i++) {
+                    ctx.lineTo(points[i].x, points[i].y);
+                }
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Dots + Labels
+                points.forEach((p, idx) => {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+                    ctx.fillStyle = idx === points.length - 1 ? '#10b981' : '#8b5cf6';
+                    ctx.fill();
+
+                    if (idx % 2 === 0 || idx === points.length - 1) {
+                        ctx.fillStyle = '#d1d5db';
+                        ctx.font = '10px Inter';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(formatEuro(p.val), p.x, p.y - 10);
+                    }
+                });
+            } else {
+                // Bar chart with exact numbers above each bar
+                const barCount = data.length;
+                const slotW = chartW / barCount;
+                const barW = Math.min(34, slotW * 0.62);
+
+                data.forEach((val, idx) => {
+                    const barH = Math.max(6, ((val - minVal) / range) * chartH);
+                    const bx = padLeft + idx * slotW + (slotW - barW) / 2;
+                    const by = padTop + chartH - barH;
+
+                    const barGrad = ctx.createLinearGradient(0, by, 0, by + barH);
+                    barGrad.addColorStop(0, '#10b981');
+                    barGrad.addColorStop(1, '#6d28d9');
+
+                    ctx.fillStyle = barGrad;
+                    ctx.beginPath();
+                    ctx.roundRect(bx, by, barW, barH, [6, 6, 0, 0]);
+                    ctx.fill();
+
+                    // Number above bar
+                    ctx.fillStyle = '#f3f4f6';
+                    ctx.font = 'bold 10px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(formatEuro(val), bx + barW / 2, by - 6);
+                });
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // VIEW 2: BEDRIJVEN & VOETBALTEAM (€40M + SPELERS KOPEN)
+        // -------------------------------------------------------------------------
+        function renderBusinesses(container) {
+            const club = state.footballClub;
+            const avgRating = club.players.length > 0
+                ? Math.round(club.players.reduce((acc, pid) => acc + (FOOTBALL_PLAYERS.find(p => p.id === pid)?.rating || 80), 0) / club.players.length)
+                : 65;
+
+            container.innerHTML = `
+                <div class="space-y-8">
+                    <!-- Football Club Section -->
+                    <div class="glass-panel rounded-2xl p-6 border border-emerald-500/25">
+                        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-extrabold text-sm tracking-wider">FC</div>
+                                <div>
+                                    <h2 class="text-xl font-extrabold text-white">Professioneel Voetbalteam</h2>
+                                    <p class="text-xs text-gray-400">Richt je eigen topclub op voor €40M en koop sterspelers op de transfermarkt.</p>
+                                </div>
+                            </div>
+                            ${!club.founded ? `
+                                <button onclick="foundFootballClub()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:opacity-90 font-bold text-white text-sm shadow-lg transition">
+                                    Oprichten voor € 40.00 M
+                                </button>
+                            ` : `
+                                <div class="flex items-center gap-4">
+                                    <div class="text-right">
+                                        <span class="text-xs text-gray-400 block">Team Rating</span>
+                                        <span class="text-lg font-extrabold text-emerald-400">${avgRating} OVR (${club.players.length}/11 Spelers)</span>
+                                    </div>
+                                </div>
+                            `}
+                        </div>
+
+                        ${club.founded ? `
+                            <div class="mt-5">
+                                <h3 class="text-sm font-bold text-purple-300 uppercase tracking-wider mb-3">Transfermarkt — Koop Sterspelers</h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                    ${FOOTBALL_PLAYERS.map(p => {
+                                        const owned = club.players.includes(p.id);
+                                        return `
+                                            <div class="p-3.5 rounded-xl bg-obsidian/80 border ${owned ? 'border-emerald-500/50' : 'border-white/10'} flex items-center justify-between gap-3">
+                                                <div>
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="px-1.5 py-0.5 rounded bg-purple-600/30 text-purple-300 font-mono text-xs font-bold">${p.rating}</span>
+                                                        <span class="font-bold text-sm text-white">${p.name}</span>
+                                                    </div>
+                                                    <div class="text-xs text-gray-400 mt-0.5">${p.pos} • +${formatEuro(p.bonusIncome)}/uur</div>
+                                                </div>
+                                                ${owned ? `
+                                                    <span class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 text-xs font-bold">In Selectie</span>
+                                                ` : `
+                                                    <button onclick="buyFootballPlayer('${p.id}')" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition">
+                                                        ${formatEuro(p.price)}
+                                                    </button>
+                                                `}
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="mt-4 p-4 rounded-xl bg-obsidian/60 text-xs text-gray-400">
+                                Zodra je €40M investeert, krijg je direct een eigen stadion, €1.5M/uur basisinkomen en toegang tot de wereldwijde transfermarkt.
+                            </div>
+                        `}
+                    </div>
+
+                    <!-- Standard Legal Businesses -->
+                    <div>
+                        <div class="mb-4">
+                            <h2 class="text-lg font-bold text-white">Normale Bedrijven & Winkels (${LEGAL_BUSINESSES.length} Sectoren)</h2>
+                            <p class="text-xs text-gray-400">Bouw een stabiel zakelijk imperium op van lokale winkels tot internationale ondernemingen.</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${LEGAL_BUSINESSES.map(b => {
+                                const count = state.businesses[b.id] || 0;
+                                return `
+                                    <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-purple-500/30 transition">
+                                        <div>
+                                            <div class="flex items-center justify-between">
+                                                <div class="flex items-center gap-2.5">
+                                                    <span class="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center font-mono text-xs font-bold text-purple-300">${b.code}</span>
+                                                    <span class="text-xs font-semibold text-purple-400 uppercase tracking-wider">${b.category}</span>
+                                                </div>
+                                                <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-xs font-bold text-white">In bezit: ${count}</span>
+                                            </div>
+                                            <h3 class="text-lg font-bold text-white mt-2.5">${b.name}</h3>
+                                            <p class="text-xs text-gray-400 mt-1">${b.desc}</p>
+                                        </div>
+                                        <div class="flex items-center justify-between pt-3 border-t border-white/10">
+                                            <div>
+                                                <span class="text-[11px] text-gray-400 block">Opbrengst per stuk</span>
+                                                <span class="text-sm font-bold text-emerald-400">+${formatEuro(b.baseIncome)} / uur</span>
+                                            </div>
+                                            <button onclick="buyBusiness('${b.id}')" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-bold text-xs text-white transition">
+                                                Openen (${formatEuro(b.baseCost)})
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function foundFootballClub() {
+            const cost = 40000000;
+            if (state.balance < cost) {
+                showToast('Te Weinig Kapitaal', 'Je hebt €40.00M nodig om een voetbalclub op te richten.', 'error');
+                return;
+            }
+            state.balance -= cost;
+            state.footballClub.founded = true;
+            saveState();
+            updateHeaderStats();
+            renderActiveView();
+            showToast('Voetbalclub Opgericht!', 'FC RichMan United is actief! Koop nu spelers op de transfermarkt.', 'success');
+        }
+
+        function buyFootballPlayer(playerId) {
+            const player = FOOTBALL_PLAYERS.find(p => p.id === playerId);
+            if (!player || state.footballClub.players.includes(playerId)) return;
+            if (state.balance < player.price) {
+                showToast('Onvoldoende Saldo', `Je hebt ${formatEuro(player.price)} nodig voor ${player.name}.`, 'error');
+                return;
+            }
+            state.balance -= player.price;
+            state.footballClub.players.push(playerId);
+            saveState();
+            updateHeaderStats();
+            renderActiveView();
+            showToast('Transfer Afgerond!', `${player.name} (${player.rating} OVR) speelt nu voor jouw team!`, 'success');
+        }
+
+        function buyBusiness(id) {
+            const biz = LEGAL_BUSINESSES.find(b => b.id === id);
+            if (!biz) return;
+            if (state.balance < biz.baseCost) {
+                showToast('Onvoldoende Saldo', `Je hebt ${formatEuro(biz.baseCost)} nodig.`, 'error');
+                return;
+            }
+            state.balance -= biz.baseCost;
+            state.businesses[id] = (state.businesses[id] || 0) + 1;
+            saveState();
+            updateHeaderStats();
+            renderActiveView();
+            showToast('Bedrijf Geopend!', `${biz.name} levert nu +${formatEuro(biz.baseIncome)}/uur op.`, 'success');
+        }
+
+        // -------------------------------------------------------------------------
+        // VIEW 3: AI WEBSITE BOUWER IDE (€500M + FAKE HACKER TYPER + LIVE PREVIEW)
+        // -------------------------------------------------------------------------
+        let webIdeState = {
+            editingId: null,
+            step: 'chat', // 'chat' or 'coding'
+            siteName: 'NovaLuxury Store',
+            siteType: 'webshop',
+            promptText: '',
+            aiFeedback: 'Hallo! Ik ben je AI Web Architect. Vertel mij wat voor website je wilt bouwen (bijv. een luxe kleding-webshop, een crypto-platform of een autoverkoop-site). Let op: als je auto’s wilt verkopen, moet je eerst echte auto’s of een autogarage bezitten.',
+            codeProgress: 0
+        };
+
+        const GENERATED_SITE_CODE = `<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>RichMan Enterprise Portal</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-slate-950 text-white font-sans">
+  <header class="p-6 border-b border-white/10 flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-purple-400">ENTERPRISE LIVE</h1>
+    <nav class="space-x-6 text-sm text-slate-300">
+      <a href="#producten">Collectie</a>
+      <a href="#over">Over Ons</a>
+      <button class="px-4 py-2 bg-purple-600 rounded-lg">Bestel Direct</button>
+    </nav>
+  </header>
+  <main class="max-w-5xl mx-auto py-16 px-6 text-center">
+    <h2 class="text-5xl font-extrabold mb-4">Exclusieve Kwaliteit, Wereldwijd Geleverd.</h2>
+    <p class="text-slate-400 max-w-xl mx-auto mb-8">Aangedreven door RichMan Cloud & AI Payment Gateway.</p>
+    <div class="grid grid-cols-3 gap-6 mt-12">
+      <div class="p-6 bg-slate-900 rounded-2xl border border-white/10">Item #01 — Premium</div>
+      <div class="p-6 bg-slate-900 rounded-2xl border border-white/10">Item #02 — Limited</div>
+      <div class="p-6 bg-slate-900 rounded-2xl border border-white/10">Item #03 — VIP</div>
+    </div>
+  </main>
+</body>
+</html>`;
+
+        function renderWebsiteBuilder(container) {
+            const ownedCarsCount = (state.businesses['car_garage'] || 0)
+                + (state.luxuryHoldings['car_porsche']?.count || 0)
+                + (state.luxuryHoldings['car_ferrari']?.count || 0)
+                + (state.luxuryHoldings['car_bugatti']?.count || 0);
+
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <!-- IDE Split View Studio -->
+                    <div class="glass-panel rounded-2xl overflow-hidden border border-purple-500/30">
+                        <div class="bg-[#0d0d16] px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="flex gap-1.5">
+                                    <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                                    <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                </div>
+                                <span class="font-mono text-xs text-gray-300 ml-2">RichMan_WebIDE_v4.2 — ${webIdeState.editingId ? 'Bestaande Website Aanpassen' : 'Nieuwe Website (€500M)'}</span>
+                            </div>
+                            <div class="text-xs text-gray-400">
+                                Beschikbare Autovoorraad: <strong class="text-emerald-400">${ownedCarsCount}</strong>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[420px]">
+                            <!-- Left Pane: AI Assistant Chat -->
+                            <div class="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-white/10 p-5 flex flex-col justify-between bg-[#0e0e18]">
+                                <div class="space-y-4">
+                                    <div class="flex items-center gap-2 text-purple-400 font-bold text-sm">
+                                        <span class="px-2 py-0.5 rounded bg-purple-500/20 font-mono text-xs">AI</span>
+                                        <span>AI Web Architect</span>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-purple-950/30 border border-purple-500/30 text-xs text-gray-200 leading-relaxed">
+                                        ${webIdeState.aiFeedback}
+                                    </div>
+
+                                    <div class="space-y-3">
+                                        <div>
+                                            <label class="text-[11px] text-gray-400 block mb-1">Website Naam</label>
+                                            <input id="web-name-input" type="text" value="${webIdeState.siteName}" class="w-full rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-xs text-white focus:border-purple-500 focus:outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="text-[11px] text-gray-400 block mb-1">Wat wil je verkopen / aanbieden op je website?</label>
+                                            <textarea id="web-prompt-input" rows="3" placeholder="Bijv: Ik wil een luxe autowebshop maken en sportwagens verkopen voor 1M..." class="w-full rounded-xl bg-obsidian border border-white/15 p-3 text-xs text-white focus:border-purple-500 focus:outline-none">${webIdeState.promptText}</textarea>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button onclick="submitAiWebsitePlan()" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-90 font-bold text-xs text-white shadow-lg transition">
+                                    Bespreek met AI & Start Coderen
+                                </button>
+                            </div>
+
+                            <!-- Right Pane: Hacker-Typer Code Editor & Live Preview -->
+                            <div class="lg:col-span-7 p-5 bg-[#07070c] flex flex-col justify-between">
+                                ${webIdeState.step === 'chat' ? `
+                                    <div class="h-full flex flex-col items-center justify-center text-center p-6 text-gray-500">
+                                        <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center font-mono text-sm text-gray-300 mb-3">&lt;/&gt;</div>
+                                        <p class="text-sm font-medium text-gray-300">Wachtend op AI-blauwdruk...</p>
+                                        <p class="text-xs max-w-sm mt-1">Vertel de AI links wat je wilt bouwen. Daarna kun je hier razendsnel coderen door willekeurige toetsen in te drukken.</p>
+                                    </div>
+                                ` : `
+                                    <div class="space-y-3 flex-1 flex flex-col">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-mono text-emerald-400">
+                                                ${webIdeState.codeProgress >= 100 ? 'STATUS: CODE COMPLEET — KLAAR OM ONLINE TE ZETTEN' : 'STATUS: DRUK OP WILLEKEURIGE TOETSEN OM TE CODEREN...'}
+                                            </span>
+                                            <span class="text-xs font-mono text-purple-300">${Math.min(100, Math.round(webIdeState.codeProgress))}%</span>
+                                        </div>
+
+                                        <!-- Progress Bar -->
+                                        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                                            <div class="h-full bg-gradient-to-r from-purple-500 to-emerald-400 transition-all duration-150" style="width: ${Math.min(100, webIdeState.codeProgress)}%"></div>
+                                        </div>
+
+                                        <!-- Code Output Window -->
+                                        <pre id="hacker-typer-screen" tabindex="0" class="flex-1 min-h-[210px] max-h-[250px] overflow-y-auto p-3.5 rounded-xl bg-black/80 border border-emerald-500/30 font-mono text-xs text-emerald-400 whitespace-pre-wrap focus:outline-none">${GENERATED_SITE_CODE.slice(0, Math.floor((webIdeState.codeProgress / 100) * GENERATED_SITE_CODE.length))}<span class="animate-pulse">_</span></pre>
+
+                                        <!-- Mobile & Quick Tap Code Button + Launch Button -->
+                                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                                            <button onclick="advanceFakeCode(14)" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-mono font-bold text-emerald-300 active:scale-95 transition">
+                                                Typ Code (Of druk op toetsenbord)
+                                            </button>
+
+                                            ${webIdeState.codeProgress >= 100 ? `
+                                                <button onclick="publishWebsiteOnline()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-90 font-bold text-xs text-white shadow-lg neon-emerald-glow transition">
+                                                    Zet Website Online (${webIdeState.editingId ? 'Gratis Update' : '€ 500 M'})
+                                                </button>
+                                            ` : `
+                                                <span class="text-xs text-gray-500">Codeer tot 100% om te lanceren</span>
+                                            `}
+                                        </div>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Websites Portfolio -->
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-3">Jouw Online Websites (${state.websites.length})</h3>
+                        ${state.websites.length === 0 ? `
+                            <div class="glass-panel rounded-2xl p-6 text-center text-xs text-gray-400">
+                                Je hebt nog geen websites online staan. Bouw er één hierboven voor €500M.
+                            </div>
+                        ` : `
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                ${state.websites.map(site => `
+                                    <div class="glass-panel rounded-2xl overflow-hidden border border-white/10">
+                                        <!-- Browser Top Bar with "Aanpassen" Button in Top Right -->
+                                        <div class="bg-[#0d0d16] px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
+                                            <div class="flex items-center gap-2">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                                <span class="font-mono text-xs text-gray-300">https://${site.name.toLowerCase().replace(/[^a-z0-9]/g, '')}.nl</span>
+                                            </div>
+                                            <button onclick="editExistingWebsite('${site.id}')" class="px-3 py-1 rounded-lg bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/50 text-purple-200 text-xs font-semibold transition">
+                                                Aanpassen
+                                            </button>
+                                        </div>
+                                        <!-- Realistic Mini Website Preview -->
+                                        <div class="p-5 bg-gradient-to-br from-[#141424] to-[#0b0b13]">
+                                            <div class="flex items-center justify-between mb-2">
+                                                <h4 class="font-extrabold text-base text-white">${site.name}</h4>
+                                                <span class="text-xs font-bold text-emerald-400">+${formatEuro(site.incomePerHour)} / uur</span>
+                                            </div>
+                                            <p class="text-xs text-gray-400 line-clamp-2">${site.prompt}</p>
+                                            <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-gray-400">
+                                                <span>Status: <strong class="text-emerald-400">LIVE & WINSTGEVEND</strong></span>
+                                                <span>Bezoekers: ${(Math.floor(site.incomePerHour / 120)).toLocaleString('nl-NL')}/u</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function submitAiWebsitePlan() {
+            const nameVal = document.getElementById('web-name-input').value.trim() || 'RichMan Digital';
+            const promptVal = document.getElementById('web-prompt-input').value.trim();
+
+            if (!promptVal) {
+                showToast('Beschrijf je website', 'Typ eerst aan de AI wat voor website je wilt maken.', 'warning');
+                return;
+            }
+
+            const lower = promptVal.toLowerCase();
+            const mentionsCars = lower.includes('auto') || lower.includes('ferrari') || lower.includes('porsche') || lower.includes('bugatti') || lower.includes('wagen');
+            const ownedCarsCount = (state.businesses['car_garage'] || 0)
+                + (state.luxuryHoldings['car_porsche']?.count || 0)
+                + (state.luxuryHoldings['car_ferrari']?.count || 0)
+                + (state.luxuryHoldings['car_bugatti']?.count || 0);
+
+            if (mentionsCars && ownedCarsCount === 0) {
+                webIdeState.aiFeedback = `REALISME-CHECK MISLUKT: Je wilt auto's verkopen op je website, maar je bezit nog geen enkele auto of Autogarage. Koop eerst een auto bij "Luxe & Bezit" of open een "Autogarage & Wasstraat" bij Bedrijven voordat je een autowebshop kunt starten.`;
+                renderActiveView();
+                showToast('AI Realisme Waarschuwing', 'Je hebt eerst echte auto’s of een autogarage nodig.', 'warning');
+                return;
+            }
+
+            webIdeState.siteName = nameVal;
+            webIdeState.promptText = promptVal;
+            webIdeState.step = 'coding';
+            webIdeState.codeProgress = 8;
+            webIdeState.aiFeedback = `Blauwdruk goedgekeurd voor "${nameVal}". Typ nu willekeurige letters op je toetsenbord (of klik op 'Typ Code') in het rechter scherm om de code te genereren.`;
+            renderActiveView();
+        }
+
+        function advanceFakeCode(stepAmount = 7) {
+            if (activeTab !== 'websites' || webIdeState.step !== 'coding') return;
+            if (webIdeState.codeProgress < 100) {
+                webIdeState.codeProgress = Math.min(100, webIdeState.codeProgress + stepAmount);
+                renderActiveView();
+            }
+        }
+
+        // Global keydown listener for the Fake Coder IDE
+        document.addEventListener('keydown', (e) => {
+            if (activeTab === 'websites' && webIdeState.step === 'coding') {
+                const tag = document.activeElement?.tagName;
+                if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+                    e.preventDefault();
+                    advanceFakeCode(6);
+                }
+            }
+        });
+
+        function publishWebsiteOnline() {
+            if (!webIdeState.editingId) {
+                const cost = 500000000; // €500M
+                if (state.balance < cost) {
+                    showToast('Onvoldoende Saldo', 'Het lanceren van een nieuwe website kost €500.00M.', 'error');
+                    return;
+                }
+                state.balance -= cost;
+                state.websites.push({
+                    id: 'web_' + Date.now(),
+                    name: webIdeState.siteName,
+                    prompt: webIdeState.promptText,
+                    incomePerHour: 285000000 // €285M/hr ROI on €500M investment
+                });
+                showToast('Website Online!', `${webIdeState.siteName} staat live en genereert €285M/uur!`, 'success');
+            } else {
+                const existing = state.websites.find(w => w.id === webIdeState.editingId);
+                if (existing) {
+                    existing.name = webIdeState.siteName;
+                    existing.prompt = webIdeState.promptText;
+                    existing.incomePerHour = Math.round(existing.incomePerHour * 1.15); // +15% boost after update
+                }
+                showToast('Website Bijgewerkt!', 'Je wijzigingen staan live (+15% omzetgroei).', 'success');
+            }
+
+            webIdeState.editingId = null;
+            webIdeState.step = 'chat';
+            webIdeState.codeProgress = 0;
+            saveState();
+            updateHeaderStats();
+            renderActiveView();
+        }
+
+        function editExistingWebsite(siteId) {
+            const site = state.websites.find(w => w.id === siteId);
+            if (!site) return;
+            webIdeState.editingId = site.id;
+            webIdeState.siteName = site.name;
+            webIdeState.promptText = site.prompt;
+            webIdeState.step = 'chat';
+            webIdeState.codeProgress = 0;
+            webIdeState.aiFeedback = `Je past nu "${site.name}" aan. Vertel mij welke nieuwe functies je wilt toevoegen en codeer daarna de update.`;
+            renderActiveView();
+        }
+
+        // -------------------------------------------------------------------------
+        // VIEW 4: HACKEN JOB (TUTORIAL + EASY CODING + COLORED WIRES MINIGAME)
+        // -------------------------------------------------------------------------
+        let wirePuzzle = {
+            leftColors: ['#ef4444', '#3b82f6', '#10b981', '#f59e0b'],
+            rightColors: ['#10b981', '#f59e0b', '#ef4444', '#3b82f6'],
+            selectedLeft: null,
+            connections: {} // leftColor -> rightColor
+        };
+
+        const EASY_CODE_TASKS = [
+            {
+                title: 'Les 1: Variabelen aanmaken',
+                lesson: 'In JavaScript sla je gegevens op met <code>let</code> of <code>const</code>. Bijvoorbeeld: <code>let toegang = true;</code>',
+                prompt: 'Maak een variabele genaamd <strong>hack</strong> aan (typ bijv: <code>let hack = 1;</code>):',
+                validate: (code) => code.includes('hack') && (code.includes('let') || code.includes('const') || code.includes('var'))
+            },
+            {
+                title: 'Les 2: Functies aanroepen',
+                lesson: 'Een functie voert een actie uit, zoals <code>openKluis();</code> met ronde haakjes erachter.',
+                prompt: 'Roep de functie <strong>openKluis()</strong> aan in de editor:',
+                validate: (code) => code.includes('openKluis()')
+            },
+            {
+                title: 'Les 3: Voorwaarden (If-statement)',
+                lesson: 'Met <code>if (wachtwoord == 1234)</code> controleer je of een code klopt.',
+                prompt: 'Schrijf een <strong>if</strong> statement om de firewall te omzeilen:',
+                validate: (code) => code.includes('if') && code.includes('(') && code.includes(')')
+            }
+        ];
+        let currentCodeTaskIndex = 0;
+
+        function renderHackingLab(container) {
+            const task = EASY_CODE_TASKS[currentCodeTaskIndex % EASY_CODE_TASKS.length];
+            const rewardMultiplier = Math.max(1, state.hackingSkill);
+
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <!-- Header Banner -->
+                    <div class="glass-panel rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4 border border-purple-500/30">
+                        <div>
+                            <span class="px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-bold">Cybersecurity & Ethical Hacking</span>
+                            <h2 class="text-xl font-extrabold text-white mt-2">Hackers Academie & Systeem-Inbraak</h2>
+                            <p class="text-xs text-gray-400 mt-1">Leer spelenderwijs programmeren en verbind gekleurde draadjes om bankkluizen te kraken.</p>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="p-3 rounded-xl bg-obsidian border border-white/10 text-center">
+                                <span class="text-[11px] text-gray-400 block">Hack Niveau</span>
+                                <span class="text-lg font-extrabold text-purple-400">Lvl ${state.hackingSkill}</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-obsidian border border-white/10 text-center">
+                                <span class="text-[11px] text-gray-400 block">Totaal Gehackt</span>
+                                <span class="text-lg font-extrabold text-emerald-400">${formatEuro(state.hackingEarned)}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Left: Interactive Programming Tutorial & Easy Coding -->
+                        <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between space-y-4">
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="text-base font-bold text-white">${task.title}</h3>
+                                    <span class="text-xs text-emerald-400 font-bold">+${formatEuro(2500 * rewardMultiplier)}</span>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-purple-950/30 border border-purple-500/30 text-xs text-gray-200 leading-relaxed mb-3">
+                                    <strong>Uitleg:</strong> ${task.lesson}
+                                </div>
+                                <p class="text-xs text-gray-300 mb-2">${task.prompt}</p>
+                                <textarea id="easy-hack-input" rows="4" spellcheck="false" placeholder="// Typ hier je code..." class="w-full rounded-xl bg-[#07070c] border border-white/15 focus:border-purple-500 focus:outline-none p-3 font-mono text-xs text-emerald-400"></textarea>
+                            </div>
+                            <button onclick="checkEasyHackCode()" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-90 font-bold text-xs text-white shadow-lg transition">
+                                Code Uitvoeren & Beloning Innen
+                            </button>
+                        </div>
+
+                        <!-- Right: Colored Wires Minigame -->
+                        <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between space-y-4">
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="text-base font-bold text-white">Gekleurde Draadjes Verbinden</h3>
+                                    <span class="text-xs text-emerald-400 font-bold">+${formatEuro(4000 * rewardMultiplier)}</span>
+                                </div>
+                                <p class="text-xs text-gray-400 mb-4">Klik eerst op een gekleurd contactpunt links, en klik daarna op dezelfde kleur rechts om de stroomkring te sluiten.</p>
+
+                                <!-- Wire Board -->
+                                <div class="relative bg-[#07070c] border border-white/10 rounded-xl p-5 flex items-center justify-between">
+                                    <!-- Left Nodes -->
+                                    <div class="space-y-4 z-10">
+                                        ${wirePuzzle.leftColors.map(color => {
+                                            const isSelected = wirePuzzle.selectedLeft === color;
+                                            const isConnected = !!wirePuzzle.connections[color];
+                                            return `
+                                                <button onclick="selectLeftWire('${color}')" class="flex items-center gap-2.5 px-3 py-2 rounded-lg border transition ${isSelected ? 'border-white scale-105 bg-white/10' : 'border-white/10 bg-white/5'}">
+                                                    <span class="w-5 h-5 rounded-full shadow-md" style="background-color: ${color}"></span>
+                                                    <span class="text-xs font-mono text-gray-300">${isConnected ? 'OK' : 'IN'}</span>
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+
+                                    <!-- Center Visual Status -->
+                                    <div class="text-center px-2">
+                                        <div class="text-xs font-mono text-gray-400 mb-1">Verbonden</div>
+                                        <div class="text-xl font-extrabold text-emerald-400">${Object.keys(wirePuzzle.connections).length} / 4</div>
+                                    </div>
+
+                                    <!-- Right Nodes -->
+                                    <div class="space-y-4 z-10">
+                                        ${wirePuzzle.rightColors.map(color => {
+                                            const isConnected = Object.values(wirePuzzle.connections).includes(color);
+                                            return `
+                                                <button onclick="selectRightWire('${color}')" class="flex items-center gap-2.5 px-3 py-2 rounded-lg border transition ${isConnected ? 'border-emerald-500/50 bg-emerald-500/10' : 'border-white/10 bg-white/5 hover:border-white/30'}">
+                                                    <span class="text-xs font-mono text-gray-300">${isConnected ? 'OK' : 'OUT'}</span>
+                                                    <span class="w-5 h-5 rounded-full shadow-md" style="background-color: ${color}"></span>
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="resetWirePuzzle()" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-gray-300 transition">
+                                Nieuw Schakelbord Genereren
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkEasyHackCode() {
+            const input = document.getElementById('easy-hack-input').value.trim();
+            const task = EASY_CODE_TASKS[currentCodeTaskIndex % EASY_CODE_TASKS.length];
+            if (task.validate(input)) {
+                const reward = 2500 * Math.max(1, state.hackingSkill);
+                state.balance += reward;
+                state.hackingEarned += reward;
+                state.hackingSkill += 1;
+                currentCodeTaskIndex++;
+                saveState();
+                updateHeaderStats();
+                renderActiveView();
+                showToast('Systeem Gehackt!', `Je code werkte! +${formatEuro(reward)} gestort.`, 'success');
+            } else {
+                showToast('Syntax Fout', 'Controleer de uitleg hierboven en probeer het opnieuw!', 'error');
+            }
+        }
+
+        function selectLeftWire(color) {
+            wirePuzzle.selectedLeft = color;
+            renderActiveView();
+        }
+
+        function selectRightWire(color) {
+            if (!wirePuzzle.selectedLeft) {
+                showToast('Kies eerst links', 'Klik eerst op een gekleurd draadje aan de linkerkant.', 'info');
+                return;
+            }
+            if (wirePuzzle.selectedLeft === color) {
+                wirePuzzle.connections[color] = color;
+                wirePuzzle.selectedLeft = null;
+
+                if (Object.keys(wirePuzzle.connections).length === 4) {
+                    const reward = 4000 * Math.max(1, state.hackingSkill);
+                    state.balance += reward;
+                    state.hackingEarned += reward;
+                    state.hackingSkill += 1;
+                    saveState();
+                    updateHeaderStats();
+                    showToast('Beveiliging Gekraakt!', `Alle 4 draden verbonden! +${formatEuro(reward)} buitgemaakt.`, 'success');
+                    setTimeout(() => resetWirePuzzle(), 600);
+                } else {
+                    renderActiveView();
+                }
+            } else {
+                wirePuzzle.selectedLeft = null;
+                renderActiveView();
+                showToast('Kortsluiting!', 'Verkeerde kleur! Verbind gelijke kleuren met elkaar.', 'error');
+            }
+        }
+
+        function resetWirePuzzle() {
+            const shuffled = [...wirePuzzle.leftColors].sort(() => Math.random() - 0.5);
+            wirePuzzle.rightColors = shuffled;
+            wirePuzzle.selectedLeft = null;
+            wirePuzzle.connections = {};
+            if (activeTab === 'hacking') renderActiveView();
+        }
+
+        // -------------------------------------------------------------------------
+        // VIEW 5: ILLEGALE JOBS (MAFIA, DEALERS, GUN DEALER + POLICE RISK)
+        // -------------------------------------------------------------------------
+        function renderIllegalJobs(container) {
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div class="glass-panel rounded-2xl p-6 border border-red-500/30 bg-gradient-to-r from-red-950/20 to-transparent">
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <span class="px-2.5 py-1 rounded-full bg-red-500/20 text-red-400 text-xs font-bold">Hoog Risico • Hoog Rendement</span>
+                                <h2 class="text-xl font-extrabold text-white mt-2">Onderwereld & Illegale Operaties</h2>
+                                <p class="text-xs text-gray-300 mt-1 max-w-2xl">
+                                    Extreem hoge uurwinsten, maar elk uur is er een <strong>0.5% kans op een politie-inval</strong>. Bij een inval moet je een zware boete betalen (waardoor je in de schulden kunt raken) of de politie binnen 1 minuut hacken.
+                                </p>
+                            </div>
+                            <button onclick="triggerPoliceRaid(true)" class="px-4 py-2.5 rounded-xl bg-red-600/25 hover:bg-red-600/40 border border-red-500/50 text-red-300 text-xs font-bold transition">
+                                Simuleer Politie-Inval
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${ILLEGAL_JOBS.map(job => {
+                            const count = state.illegalJobs[job.id] || 0;
+                            return `
+                                <div class="glass-panel rounded-2xl p-5 border border-white/10 hover:border-red-500/30 transition flex flex-col justify-between gap-4">
+                                    <div>
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-semibold text-red-400">${job.riskLabel}</span>
+                                            <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-xs font-bold text-white">Actief: ${count}</span>
+                                        </div>
+                                        <h3 class="text-lg font-bold text-white mt-1">${job.name}</h3>
+                                        <p class="text-xs text-gray-400 mt-1">${job.desc}</p>
+                                    </div>
+                                    <div class="flex items-center justify-between pt-3 border-t border-white/10">
+                                        <div>
+                                            <span class="text-[11px] text-gray-400 block">Zwarte Omzet</span>
+                                            <span class="text-sm font-bold text-emerald-400">+${formatEuro(job.income)} / uur</span>
+                                        </div>
+                                        <button onclick="buyIllegalJob('${job.id}')" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-xs text-white transition">
+                                            Starten (${formatEuro(job.cost)})
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function buyIllegalJob(id) {
+            const job = ILLEGAL_JOBS.find(j => j.id === id);
+            if (!job) return;
+            if (state.balance < job.cost) {
+                showToast('Onvoldoende Kapitaal', `Je hebt ${formatEuro(job.cost)} nodig om dit op te zetten.`, 'error');
+                return;
+            }
+            state.balance -= job.cost;
+            state.illegalJobs[id] = (state.illegalJobs[id] || 0) + 1;
+            saveState();
+            updateHeaderStats();
+            renderActiveView();
+            showToast('Operatie Gestart', `${job.name} draait nu op volle toeren!`, 'warning');
+        }
+
+        // -------------------------------------------------------------------------
+        // POLICE RAID & 60-SECOND REAL CODING ESCAPE
+        // -------------------------------------------------------------------------
+        let raidInterval = null;
+        let raidSecondsLeft = 60;
+        let raidedJobId = null;
+
+        function triggerPoliceRaid(isManualTest = false) {
+            const activeIds = Object.keys(state.illegalJobs).filter(k => state.illegalJobs[k] > 0);
+            if (activeIds.length === 0 && !isManualTest) return;
+
+            raidedJobId = activeIds.length > 0
+                ? activeIds[Math.floor(Math.random() * activeIds.length)]
+                : ILLEGAL_JOBS[0].id;
+
+            const jobObj = ILLEGAL_JOBS.find(j => j.id === raidedJobId);
+            raidSecondsLeft = 60;
+
+            document.getElementById('raid-target-text').textContent = `Doelwit: ${jobObj ? jobObj.name : 'Illegaal Netwerk'}`;
+            document.getElementById('raid-fine-desc').textContent = `Sluit operatie + boete van ${formatEuro((jobObj?.cost || 50000) * 2.5)} (kan schulden veroorzaken).`;
+            document.getElementById('raid-timer').textContent = '01:00';
+            document.getElementById('raid-choice-phase').classList.remove('hidden');
+            document.getElementById('raid-code-phase').classList.add('hidden');
+            document.getElementById('raid-ai-hint').classList.add('hidden');
+            document.getElementById('raid-code-editor').value = '';
+            document.getElementById('police-modal').classList.remove('hidden');
+
+            clearInterval(raidInterval);
+            raidInterval = setInterval(() => {
+                raidSecondsLeft--;
+                const secStr = raidSecondsLeft < 10 ? '0' + raidSecondsLeft : raidSecondsLeft;
+                document.getElementById('raid-timer').textContent = `00:${secStr}`;
+                if (raidSecondsLeft <= 0) {
+                    clearInterval(raidInterval);
+                    acceptPoliceFine();
+                }
+            }, 1000);
+        }
+
+        function startPoliceHackChallenge() {
+            document.getElementById('raid-choice-phase').classList.add('hidden');
+            document.getElementById('raid-code-phase').classList.remove('hidden');
+            document.getElementById('raid-code-editor').focus();
+        }
+
+        function askAiPoliceHelp() {
+            const hintEl = document.getElementById('raid-ai-hint');
+            hintEl.classList.remove('hidden');
+            hintEl.innerHTML = `<strong>AI Hulp:</strong> Kopieer of typ exact dit in het vak hieronder:<br><code>function override() { let systeem = "politie"; return hack(systeem); }</code>`;
+        }
+
+        function submitPoliceHackCode() {
+            const code = document.getElementById('raid-code-editor').value.trim().toLowerCase();
+            const hasPolitie = code.includes('politie');
+            const hasSyntax = (code.includes('function') || code.includes('def') || code.includes('let') || code.includes('const'))
+                && (code.includes('hack') || code.includes('bypass') || code.includes('return'));
+
+            if (hasPolitie && hasSyntax) {
+                clearInterval(raidInterval);
+                document.getElementById('police-modal').classList.add('hidden');
+                showToast('POLITIE GEHACKT!', 'Alle sporen zijn gewist! Je operatie blijft open en je betaalt €0 boete.', 'success');
+            } else {
+                showToast('Hack Mislukt!', 'Zorg dat je code het woord "politie" én geldige programmeercode bevat (of klik op Vraag AI om hulp).', 'error');
+            }
+        }
+
+        function acceptPoliceFine() {
+            clearInterval(raidInterval);
+            document.getElementById('police-modal').classList.add('hidden');
+
+            const jobObj = ILLEGAL_JOBS.find(j => j.id === raidedJobId);
+            if (state.illegalJobs[raidedJobId] > 0) {
+                state.illegalJobs[raidedJobId]--;
+            }
+            const fine = (jobObj ? jobObj.cost : 50000) * 2.5;
+            state.balance -= fine; // Can push player into debt!
+            saveState();
+            updateHeaderStats();
+            if (activeTab === 'illegal') renderActiveView();
+            showToast('Operatie Gesloten & Boete', `De politie heeft je gepakt! Boete: ${formatEuro(fine)}.`, 'error');
+        }
+
+        // -------------------------------------------------------------------------
+        // VIEW 6: INVESTEREN (CRYPTO & AANDELEN MET EIGEN LOGO'S)
+        // -------------------------------------------------------------------------
+        function renderInvestments(container) {
+            container.innerHTML = `
+                <div class="space-y-8">
+                    <!-- Crypto Market -->
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 class="text-xl font-extrabold text-white">Cryptocurrency Beurs</h2>
+                                <p class="text-xs text-gray-400">Live koersen die elke paar seconden bewegen. Koop laag, verkoop hoog!</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${CRYPTO_ASSETS.map(c => {
+                                const price = state.cryptoPrices[c.id] || c.price;
+                                const owned = state.cryptoHoldings[c.id] || 0;
+                                const totalVal = owned * price;
+                                return `
+                                    <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4">
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center gap-3">
+                                                ${c.svg}
+                                                <div>
+                                                    <h3 class="font-bold text-base text-white">${c.name}</h3>
+                                                    <span class="text-xs font-mono text-gray-400">${c.id}</span>
+                                                </div>
+                                            </div>
+                                            <div class="text-right">
+                                                <div class="font-extrabold text-base text-white">${formatEuro(price, price < 10 ? 2 : 0)}</div>
+                                                <span class="text-[11px] text-emerald-400">Live Koers</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="p-3 rounded-xl bg-obsidian/80 border border-white/5 flex justify-between text-xs">
+                                            <span class="text-gray-400">In bezit: <strong class="text-white">${owned.toFixed(4)} ${c.id}</strong></span>
+                                            <span class="text-purple-300 font-bold">${formatEuro(totalVal)}</span>
+                                        </div>
+
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <button onclick="buyCrypto('${c.id}')" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs text-white transition">
+                                                Koop (Max / 1x)
+                                            </button>
+                                            <button onclick="sellCrypto('${c.id}')" class="py-2 px-3 rounded-xl bg-white/10 hover:bg-red-500/30 border border-white/10 font-bold text-xs text-gray-200 transition">
+                                                Verkoop Alles
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Stock Market (Nike, McDonald's, Apple, etc.) -->
+                    <div>
+                        <div class="mb-4">
+                            <h2 class="text-xl font-extrabold text-white">Aandelenmarkt (Dividend & Groei)</h2>
+                            <p class="text-xs text-gray-400">Investeer in wereldmerken zoals Nike en McDonald's en ontvang elk uur dividend.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${STOCK_ASSETS.map(s => {
+                                const price = state.stockPrices[s.id] || s.price;
+                                const owned = state.stockHoldings[s.id] || 0;
+                                return `
+                                    <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4">
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center gap-3">
+                                                ${s.svg}
+                                                <div>
+                                                    <h3 class="font-bold text-base text-white">${s.name}</h3>
+                                                    <span class="text-xs font-mono text-gray-400">${s.id} • +${formatEuro(s.divPerHour, 2)}/u div</span>
+                                                </div>
+                                            </div>
+                                            <div class="text-right">
+                                                <div class="font-extrabold text-base text-white">${formatEuro(price, 2)}</div>
+                                                <span class="text-[11px] text-purple-400">Per aandeel</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="p-3 rounded-xl bg-obsidian/80 border border-white/5 flex justify-between text-xs">
+                                            <span class="text-gray-400">Aandelen: <strong class="text-white">${owned}</strong></span>
+                                            <span class="text-emerald-400 font-bold">${formatEuro(owned * price)}</span>
+                                        </div>
+
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <button onclick="buyStock('${s.id}')" class="py-2 px-3 rounded-xl bg-purple-600 hover:bg-purple-500 font-bold text-xs text-white transition">
+                                                Koop (10x / Max)
+                                            </button>
+                                            <button onclick="sellStock('${s.id}')" class="py-2 px-3 rounded-xl bg-white/10 hover:bg-red-500/30 border border-white/10 font-bold text-xs text-gray-200 transition">
+                                                Verkoop Alles
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function buyCrypto(id) {
+            const price = state.cryptoPrices[id];
+            if (state.balance <= 0) {
+                showToast('Geen Saldo', 'Je hebt positief saldo nodig om crypto te kopen.', 'error');
+                return;
+            }
+            // Buy either 1 coin or 25% of current balance if cheaper/more expensive
+            const spend = state.balance >= price ? price : state.balance * 0.5;
+            const qty = spend / price;
+            state.balance -= spend;
+            state.cryptoHoldings[id] = (state.cryptoHoldings[id] || 0) + qty;
+            saveState();
+            updateHeaderStats();
+            renderActiveView();
+            showToast('Crypto Gekocht', `Je kocht ${qty.toFixed(4)} ${id} voor ${formatEuro(spend)}.`, 'success');
+        }
+
+        function sellCrypto(id) {
+            const qty = state.cryptoHoldings[id] || 0;
+            if (qty <= 0) return;
+            const payout = qty * state.cryptoPrices[id];
+            state.balance += payout;
+            state.cryptoHoldings[id] = 0;
+            saveState();
+            updateHeaderStats();
+            renderActiveView();
+            showToast('Crypto Verkocht', `Verkocht voor ${formatEuro(payout)}!`, 'success');
+        }
+
+        function buyStock(id) {
+            const price = state.stockPrices[id];
+            if (state.balance < price) {
+                showToast('Onvoldoende Saldo', `Je hebt minimaal ${formatEuro(price, 2)} nodig.`, 'error');
+                return;
+            }
+            const maxAffordable = Math.floor(state.balance / price);
+            const qty = Math.min(10, maxAffordable);
+            const cost = qty * price;
+            state.balance -= cost;
+            state.stockHoldings[id] = (state.stockHoldings[id] || 0) + qty;
+            saveState();
+            updateHeaderStats();
+            renderActiveView();
+            showToast('Aandelen Gekocht', `${qty}x ${id} gekocht voor ${formatEuro(cost)}.`, 'success');
+        }
+
+        function sellStock(id) {
+            const qty = state.stockHoldings[id] || 0;
+            if (qty <= 0) return;
+            const payout = qty * state.stockPrices[id];
+            state.balance += payout;
+            state.stockHoldings[id] = 0;
+            saveState();
+            updateHeaderStats();
+            renderActiveView();
+            showToast('Aandelen Verkocht', `Verkocht voor ${formatEuro(payout)}!`, 'success');
+        }
+
+        // -------------------------------------------------------------------------
+        // VIEW 7: LUXE & VERZAMELOBJECTEN (WAARDESTIJGING & VERKOOP)
+        // -------------------------------------------------------------------------
+        function renderLuxury(container) {
+            const categories = [...new Set(LUXURY_ITEMS.map(i => i.cat))];
+
+            container.innerHTML = `
+                <div class="space-y-8">
+                    <div class="glass-panel rounded-2xl p-6">
+                        <h2 class="text-xl font-extrabold text-white">Luxe Bezittingen & Verzamelobjecten</h2>
+                        <p class="text-xs text-gray-400 mt-1">
+                            Investeer in huizen, exclusieve auto's, boten, privéjets, schilderijen, juwelen en gouden muntstukken. De marktwaarde kan stijgen zodat je ze met winst kunt doorverkopen!
+                        </p>
+                    </div>
+
+                    ${categories.map(cat => `
+                        <div>
+                            <h3 class="text-base font-bold text-purple-300 uppercase tracking-wider mb-3">${cat}</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                ${LUXURY_ITEMS.filter(i => i.cat === cat).map(item => {
+                                    const holding = state.luxuryHoldings[item.id] || { count: 0, currentPrice: item.basePrice };
+                                    const diffPct = (((holding.currentPrice - item.basePrice) / item.basePrice) * 100).toFixed(1);
+                                    const isUp = holding.currentPrice >= item.basePrice;
+
+                                    return `
+                                        <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4">
+                                            <div>
+                                                <div class="flex items-center justify-between">
+                                                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/30 font-mono text-xs font-bold text-purple-300">${item.code}</span>
+                                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isUp ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}">
+                                                        ${isUp ? '+' : ''}${diffPct}% waarde
+                                                    </span>
+                                                </div>
+                                                <h4 class="font-bold text-base text-white mt-3">${item.name}</h4>
+                                                <div class="text-xs text-gray-400 mt-1">In bezit: <strong class="text-white">${holding.count}</strong></div>
+                                            </div>
+
+                                            <div class="pt-3 border-t border-white/10 space-y-2">
+                                                <div class="flex justify-between text-xs">
+                                                    <span class="text-gray-400">Huidige Marktwaarde:</span>
+                                                    <span class="font-bold text-white">${formatEuro(holding.currentPrice)}</span>
+                                                </div>
+                                                <div class="grid grid-cols-2 gap-2">
+                                                    <button onclick="buyLuxuryItem('${item.id}')" class="py-2 rounded-xl bg-purple-600 hover:bg-purple-500 font-bold text-xs text-white transition">
+                                                        Kopen
+                                                    </button>
+                                                    <button onclick="sellLuxuryItem('${item.id}')" ${holding.count === 0 ? 'disabled' : ''} class="py-2 rounded-xl ${holding.count > 0 ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-white/5 text-gray-500 cursor-not-allowed'} font-bold text-xs transition">
+                                                        Verkopen
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function buyLuxuryItem(id) {
+            const holding = state.luxuryHoldings[id];
+            if (!holding) return;
+            if (state.balance < holding.currentPrice) {
+                showToast('Onvoldoende Saldo', `Je hebt ${formatEuro(holding.currentPrice)} nodig.`, 'error');
+                return;
+            }
+            state.balance -= holding.currentPrice;
+            holding.count += 1;
+            saveState();
+            updateHeaderStats();
+            renderActiveView();
+            showToast('Aankoop Voltooid!', 'Je nieuwe luxe bezit is toegevoegd aan je portefeuille.', 'success');
+        }
+
+        function sellLuxuryItem(id) {
+            const holding = state.luxuryHoldings[id];
+            if (!holding || holding.count <= 0) return;
+            state.balance += holding.currentPrice;
+            holding.count -= 1;
+            saveState();
+            updateHeaderStats();
+            renderActiveView();
+            showToast('Verkocht!', `Je hebt het item verkocht voor ${formatEuro(holding.currentPrice)}.`, 'success');
+        }
+
+        // -------------------------------------------------------------------------
+        // VIEW 8: VIP CASINO (TOKENS + ROULETTE RAD + DRAAIRAD + KAARTSPEL)
+        // -------------------------------------------------------------------------
+        let casinoState = {
+            game: 'roulette', // 'roulette', 'wheel', 'cards'
+            selectedBet: 'red', // 'red', 'black', 'green', 'even', 'odd'
+            betTokens: 10,
+            rouletteAngle: 0,
+            ballAngle: 0,
+            spinning: false,
+            lastResult: 'Plaats je tokens en draai aan het rad!',
+            wheelAngle: 0,
+            currentCard: { rank: '7', suit: '♠', val: 7 }
+        };
+
+        const ROULETTE_NUMBERS = [
+            { num: 0, color: 'green' }, { num: 32, color: 'red' }, { num: 15, color: 'black' },
+            { num: 19, color: 'red' }, { num: 4, color: 'black' }, { num: 21, color: 'red' },
+            { num: 2, color: 'black' }, { num: 25, color: 'red' }, { num: 17, color: 'black' },
+            { num: 34, color: 'red' }, { num: 6, color: 'black' }, { num: 27, color: 'red' },
+            { num: 13, color: 'black' }, { num: 36, color: 'red' }, { num: 11, color: 'black' },
+            { num: 30, color: 'red' }, { num: 8, color: 'black' }, { num: 23, color: 'red' },
+            { num: 10, color: 'black' }, { num: 5, color: 'red' }, { num: 24, color: 'black' },
+            { num: 16, color: 'red' }, { num: 33, color: 'black' }, { num: 1, color: 'red' },
+            { num: 20, color: 'black' }, { num: 14, color: 'red' }, { num: 31, color: 'black' },
+            { num: 9, color: 'red' }, { num: 22, color: 'black' }, { num: 18, color: 'red' },
+            { num: 29, color: 'black' }, { num: 7, color: 'red' }, { num: 28, color: 'black' },
+            { num: 12, color: 'red' }, { num: 35, color: 'black' }, { num: 3, color: 'red' },
+            { num: 26, color: 'black' }
+        ];
+
+        function renderCasino(container) {
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <!-- Token Cashier Bar -->
+                    <div class="glass-panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border border-amber-500/30">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center font-mono text-sm font-extrabold text-amber-400">TKN</div>
+                            <div>
+                                <div class="text-xs text-gray-400">Jouw Casino Tokens (1 Token = €10)</div>
+                                <div class="text-2xl font-extrabold text-amber-400">${state.casinoTokens.toLocaleString('nl-NL')} Tokens</div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="buyTokens(10)" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold">+10 Tokens (€100)</button>
+                            <button onclick="buyTokens(100)" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold">+100 Tokens (€1.000)</button>
+                            <button onclick="buyTokens(10000)" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold">+10K Tokens (€100K)</button>
+                            <button onclick="cashoutTokens()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Wissel In voor Euro's</button>
+                        </div>
+                    </div>
+
+                    <!-- Game Selector Tabs -->
+                    <div class="flex gap-2">
+                        <button onclick="setCasinoGame('roulette')" class="px-4 py-2.5 rounded-xl text-xs font-bold transition ${casinoState.game === 'roulette' ? 'bg-purple-600 text-white' : 'glass-panel text-gray-400'}">Live Roulette</button>
+                        <button onclick="setCasinoGame('wheel')" class="px-4 py-2.5 rounded-xl text-xs font-bold transition ${casinoState.game === 'wheel' ? 'bg-purple-600 text-white' : 'glass-panel text-gray-400'}">Geld Draairad</button>
+                        <button onclick="setCasinoGame('cards')" class="px-4 py-2.5 rounded-xl text-xs font-bold transition ${casinoState.game === 'cards' ? 'bg-purple-600 text-white' : 'glass-panel text-gray-400'}">Hoger / Lager Kaartspel</button>
+                    </div>
+
+                    <!-- Active Casino Game Area -->
+                    ${casinoState.game === 'roulette' ? `
+                        <div class="glass-panel rounded-2xl p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                            <!-- Left: Animated Canvas Roulette Wheel + Ball -->
+                            <div class="lg:col-span-6 flex flex-col items-center">
+                                <canvas id="roulette-canvas" width="300" height="300" class="max-w-full"></canvas>
+                                <div class="mt-3 text-center text-sm font-bold text-amber-300">${casinoState.lastResult}</div>
+                            </div>
+
+                            <!-- Right: Token Betting Table -->
+                            <div class="lg:col-span-6 space-y-4">
+                                <h3 class="text-lg font-extrabold text-white">Plaats Je Tokens op het Bord</h3>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1">Inzet (Aantal Tokens)</label>
+                                    <div class="flex gap-2">
+                                        ${[5, 25, 100, 500].map(amt => `
+                                            <button onclick="setCasinoBetAmount(${amt})" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${casinoState.betTokens === amt ? 'bg-amber-500 text-black border-amber-400' : 'bg-white/5 text-gray-300 border-white/10'}">
+                                                ${amt} TKN
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                                    <button onclick="selectRouletteBet('red')" class="p-3.5 rounded-xl bg-red-600/80 hover:bg-red-600 border-2 ${casinoState.selectedBet === 'red' ? 'border-amber-300 scale-105' : 'border-transparent'} font-bold text-xs text-white transition flex items-center justify-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-red-300"></span> ROOD (2x)
+                                    </button>
+                                    <button onclick="selectRouletteBet('black')" class="p-3.5 rounded-xl bg-gray-900 hover:bg-black border-2 ${casinoState.selectedBet === 'black' ? 'border-amber-300 scale-105' : 'border-white/20'} font-bold text-xs text-white transition flex items-center justify-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-gray-400"></span> ZWART (2x)
+                                    </button>
+                                    <button onclick="selectRouletteBet('green')" class="p-3.5 rounded-xl bg-emerald-600/80 hover:bg-emerald-600 border-2 ${casinoState.selectedBet === 'green' ? 'border-amber-300 scale-105' : 'border-transparent'} font-bold text-xs text-white transition flex items-center justify-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-300"></span> GROEN 0 (14x)
+                                    </button>
+                                    <button onclick="selectRouletteBet('even')" class="p-3.5 rounded-xl bg-white/10 hover:bg-white/15 border-2 ${casinoState.selectedBet === 'even' ? 'border-amber-300' : 'border-transparent'} font-bold text-xs text-white transition">
+                                        EVEN (2x)
+                                    </button>
+                                    <button onclick="selectRouletteBet('odd')" class="p-3.5 rounded-xl bg-white/10 hover:bg-white/15 border-2 ${casinoState.selectedBet === 'odd' ? 'border-amber-300' : 'border-transparent'} font-bold text-xs text-white transition">
+                                        ONEVEN (2x)
+                                    </button>
+                                </div>
+
+                                <button onclick="spinRouletteWheel()" ${casinoState.spinning ? 'disabled' : ''} class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:opacity-90 font-extrabold text-sm text-black shadow-lg transition">
+                                    ${casinoState.spinning ? 'Het Balletje Draait...' : `Zet ${casinoState.betTokens} Tokens In & Draai`}
+                                </button>
+                            </div>
+                        </div>
+                    ` : casinoState.game === 'wheel' ? `
+                        <div class="glass-panel rounded-2xl p-6 text-center space-y-5">
+                            <h3 class="text-lg font-extrabold text-white">Mega Multiplier Draairad</h3>
+                            <p class="text-xs text-gray-400">Zet 20 tokens in en win tot wel 10x je inzet.</p>
+                            <div class="flex justify-center">
+                                <canvas id="fortune-wheel-canvas" width="260" height="260"></canvas>
+                            </div>
+                            <button onclick="spinFortuneWheel()" ${casinoState.spinning ? 'disabled' : ''} class="px-8 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-emerald-500 font-bold text-sm text-white shadow-lg">
+                                Draai aan het Rad (20 Tokens)
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="glass-panel rounded-2xl p-6 text-center space-y-5">
+                            <h3 class="text-lg font-extrabold text-white">VIP Kaartspel: Hoger of Lager</h3>
+                            <p class="text-xs text-gray-400">Voorspel of de volgende kaart hoger of lager is dan de huidige kaart (Inzet: 15 Tokens).</p>
+                            
+                            <div class="flex justify-center">
+                                <div class="w-32 h-44 rounded-2xl bg-white text-gray-900 shadow-2xl flex flex-col justify-between p-4 border-4 border-purple-500">
+                                    <div class="text-left font-extrabold text-xl ${casinoState.currentCard.suit === '♥' || casinoState.currentCard.suit === '♦' ? 'text-red-600' : 'text-gray-900'}">
+                                        ${casinoState.currentCard.rank}${casinoState.currentCard.suit}
+                                    </div>
+                                    <div class="text-4xl ${casinoState.currentCard.suit === '♥' || casinoState.currentCard.suit === '♦' ? 'text-red-600' : 'text-gray-900'}">
+                                        ${casinoState.currentCard.suit}
+                                    </div>
+                                    <div class="text-right font-extrabold text-xl ${casinoState.currentCard.suit === '♥' || casinoState.currentCard.suit === '♦' ? 'text-red-600' : 'text-gray-900'}">
+                                        ${casinoState.currentCard.rank}${casinoState.currentCard.suit}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-center gap-4">
+                                <button onclick="playHighLowCard('lower')" class="px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-xs text-white">Lager (2x)</button>
+                                <button onclick="playHighLowCard('higher')" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs text-white">Hoger (2x)</button>
+                            </div>
+                        </div>
+                    `}
+                </div>
+            `;
+
+            if (casinoState.game === 'roulette') drawRouletteCanvas();
+            if (casinoState.game === 'wheel') drawFortuneWheelCanvas();
+        }
+
+        function buyTokens(amount) {
+            const cost = amount * 10;
+            if (state.balance < cost) {
+                showToast('Onvoldoende Saldo', `Je hebt ${formatEuro(cost)} nodig voor ${amount} tokens.`, 'error');
+                return;
+            }
+            state.balance -= cost;
+            state.casinoTokens += amount;
+            saveState();
+            updateHeaderStats();
+            renderActiveView();
+            showToast('Tokens Gekocht', `+${amount} Casino Tokens toegevoegd!`, 'success');
+        }
+
+        function cashoutTokens() {
+            if (state.casinoTokens <= 0) return;
+            const euros = state.casinoTokens * 10;
+            state.balance += euros;
+            state.casinoTokens = 0;
+            saveState();
+            updateHeaderStats();
+            renderActiveView();
+            showToast('Uitbetaald!', `Je tokens zijn ingewisseld voor ${formatEuro(euros)}.`, 'success');
+        }
+
+        function setCasinoGame(g) {
+            casinoState.game = g;
+            renderActiveView();
+        }
+
+        function setCasinoBetAmount(amt) {
+            casinoState.betTokens = amt;
+            renderActiveView();
+        }
+
+        function selectRouletteBet(b) {
+            casinoState.selectedBet = b;
+            renderActiveView();
+        }
+
+        function drawRouletteCanvas() {
+            const canvas = document.getElementById('roulette-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const radius = 132;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Outer gold rim
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius + 10, 0, Math.PI * 2);
+            ctx.fillStyle = '#b45309';
+            ctx.fill();
+
+            const sliceAngle = (Math.PI * 2) / ROULETTE_NUMBERS.length;
+
+            ROULETTE_NUMBERS.forEach((slot, i) => {
+                const start = casinoState.rouletteAngle + i * sliceAngle;
+                const end = start + sliceAngle;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, start, end);
+                ctx.closePath();
+                ctx.fillStyle = slot.color === 'red' ? '#dc2626' : slot.color === 'green' ? '#059669' : '#111827';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // Number text
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(start + sliceAngle / 2);
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 9px Inter';
+                ctx.textAlign = 'right';
+                ctx.fillText(slot.num, radius - 8, 3);
+                ctx.restore();
+            });
+
+            // Inner hub
+            ctx.beginPath();
+            ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+            ctx.fillStyle = '#1f2937';
+            ctx.fill();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // White Roulette Ball
+            const ballRadius = 96;
+            const bx = cx + Math.cos(casinoState.ballAngle) * ballRadius;
+            const by = cy + Math.sin(casinoState.ballAngle) * ballRadius;
+            ctx.beginPath();
+            ctx.arc(bx, by, 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = '#ffffff';
+            ctx.shadowBlur = 8;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function spinRouletteWheel() {
+            if (casinoState.spinning) return;
+            if (state.casinoTokens < casinoState.betTokens) {
+                showToast('Te Weinig Tokens', 'Koop eerst meer Casino Tokens bovenaan!', 'error');
+                return;
+            }
+
+            state.casinoTokens -= casinoState.betTokens;
+            casinoState.spinning = true;
+            updateHeaderStats();
+            renderActiveView();
+
+            const winIndex = Math.floor(Math.random() * ROULETTE_NUMBERS.length);
+            const winningSlot = ROULETTE_NUMBERS[winIndex];
+            const sliceAngle = (Math.PI * 2) / ROULETTE_NUMBERS.length;
+
+            let frame = 0;
+            const totalFrames = 90;
+            const startWheel = casinoState.rouletteAngle;
+            const targetWheel = startWheel + Math.PI * 8;
+            const finalBallAngle = targetWheel + (winIndex + 0.5) * sliceAngle;
+
+            const anim = setInterval(() => {
+                frame++;
+                const t = frame / totalFrames;
+                const ease = 1 - Math.pow(1 - t, 3);
+
+                casinoState.rouletteAngle = startWheel + (targetWheel - startWheel) * ease;
+                casinoState.ballAngle = finalBallAngle - (1 - ease) * Math.PI * 12;
+                drawRouletteCanvas();
+
+                if (frame >= totalFrames) {
+                    clearInterval(anim);
+                    casinoState.spinning = false;
+
+                    let won = false;
+                    let mult = 2;
+                    if (casinoState.selectedBet === 'red' && winningSlot.color === 'red') won = true;
+                    if (casinoState.selectedBet === 'black' && winningSlot.color === 'black') won = true;
+                    if (casinoState.selectedBet === 'green' && winningSlot.color === 'green') { won = true; mult = 14; }
+                    if (casinoState.selectedBet === 'even' && winningSlot.num !== 0 && winningSlot.num % 2 === 0) won = true;
+                    if (casinoState.selectedBet === 'odd' && winningSlot.num % 2 === 1) won = true;
+
+                    if (won) {
+                        const prize = casinoState.betTokens * mult;
+                        state.casinoTokens += prize;
+                        casinoState.lastResult = `Bal op ${winningSlot.num} (${winningSlot.color.toUpperCase()})! Je wint +${prize} Tokens.`;
+                        showToast('Roulette Gewonnen!', casinoState.lastResult, 'success');
+                    } else {
+                        casinoState.lastResult = `Bal viel op ${winningSlot.num} (${winningSlot.color.toUpperCase()}). Volgende keer beter.`;
+                    }
+
+                    saveState();
+                    renderActiveView();
+                }
+            }, 25);
+        }
+
+        function drawFortuneWheelCanvas() {
+            const canvas = document.getElementById('fortune-wheel-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const cx = 130, cy = 130, r = 115;
+            const prizes = ['0x', '2x', '0.5x', '5x', '1x', '10x'];
+            const colors = ['#374151', '#8b5cf6', '#4b5563', '#10b981', '#6366f1', '#f59e0b'];
+            const arc = (Math.PI * 2) / prizes.length;
+
+            ctx.clearRect(0, 0, 260, 260);
+            prizes.forEach((label, i) => {
+                const a = casinoState.wheelAngle + i * arc;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, r, a, a + arc);
+                ctx.fillStyle = colors[i];
+                ctx.fill();
+                ctx.strokeStyle = '#09090f';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(a + arc / 2);
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 14px Inter';
+                ctx.textAlign = 'right';
+                ctx.fillText(label, r - 18, 5);
+                ctx.restore();
+            });
+
+            // Top pointer
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.moveTo(cx - 10, 6);
+            ctx.lineTo(cx + 10, 6);
+            ctx.lineTo(cx, 24);
+            ctx.fill();
+        }
+
+        function spinFortuneWheel() {
+            if (casinoState.spinning) return;
+            if (state.casinoTokens < 20) {
+                showToast('Te Weinig Tokens', 'Je hebt 20 tokens nodig voor het Draairad.', 'error');
+                return;
+            }
+            state.casinoTokens -= 20;
+            casinoState.spinning = true;
+            renderActiveView();
+
+            const multipliers = [0, 2, 0.5, 5, 1, 10];
+            let frame = 0;
+            const anim = setInterval(() => {
+                frame++;
+                casinoState.wheelAngle += 0.35 * (1 - frame / 70);
+                drawFortuneWheelCanvas();
+                if (frame >= 70) {
+                    clearInterval(anim);
+                    casinoState.spinning = false;
+                    const mult = multipliers[Math.floor(Math.random() * multipliers.length)];
+                    const win = Math.round(20 * mult);
+                    state.casinoTokens += win;
+                    saveState();
+                    renderActiveView();
+                    showToast('Draairad Resultaat', `Multiplier: ${mult}x — Je ontvangt ${win} Tokens!`, win > 20 ? 'success' : 'info');
+                }
+            }, 25);
+        }
+
+        function playHighLowCard(guess) {
+            if (state.casinoTokens < 15) {
+                showToast('Te Weinig Tokens', 'Je hebt 15 tokens nodig.', 'error');
+                return;
+            }
+            state.casinoTokens -= 15;
+            const ranks = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+            const suits = ['♠','♥','♦','♣'];
+            const idx = Math.floor(Math.random() * ranks.length);
+            const nextVal = idx + 2;
+            const prevVal = casinoState.currentCard.val;
+
+            casinoState.currentCard = {
+                rank: ranks[idx],
+                suit: suits[Math.floor(Math.random() * suits.length)],
+                val: nextVal
+            };
+
+            const won = (guess === 'higher' && nextVal >= prevVal) || (guess === 'lower' && nextVal <= prevVal);
+            if (won) {
+                state.casinoTokens += 30;
+                showToast('Goed Geraden!', `Nieuwe kaart: ${casinoState.currentCard.rank}${casinoState.currentCard.suit}. +30 Tokens!`, 'success');
+            } else {
+                showToast('Helaas!', `Nieuwe kaart: ${casinoState.currentCard.rank}${casinoState.currentCard.suit}.`, 'error');
+            }
+            saveState();
+            renderActiveView();
+        }
+
+        // -------------------------------------------------------------------------
+        // VIEW 9: TOP 100 RIJKSTE MENSEN TER WERELD (ACCURATE VERMOGENS)
+        // -------------------------------------------------------------------------
+        function renderForbesTop100(container) {
+            const playerNW = getNetWorth();
+            // Combine Top 100 + Player and sort descending
+            const combined = [
+                ...TOP_100_BILLIONAIRES.map(p => ({ ...p, isPlayer: false })),
+                { name: 'JIJ (Jouw Imperium)', company: 'RichMan Holding B.V.', worth: playerNW, isPlayer: true }
+            ].sort((a, b) => b.worth - a.worth);
+
+            const playerRank = combined.findIndex(x => x.isPlayer) + 1;
+
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div class="glass-panel rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4 border border-amber-500/30">
+                        <div>
+                            <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">Wereldwijde Miljardairs Index</span>
+                            <h2 class="text-xl font-extrabold text-white mt-2">Top 100 Rijkste Mensen Ter Wereld</h2>
+                            <p class="text-xs text-gray-400 mt-1">Actuele vermogens van de 100 rijkste mensen op aarde. Bouw je imperium uit en stoot Elon Musk van #1!</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-obsidian border border-purple-500/40 text-right">
+                            <span class="text-xs text-gray-400 block">Jouw Huidige Positie</span>
+                            <span class="text-2xl font-extrabold text-purple-400">#${playerRank}</span>
+                            <span class="text-xs text-emerald-400 block">${formatEuro(playerNW)}</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl overflow-hidden">
+                        <div class="divide-y divide-white/5 max-h-[650px] overflow-y-auto">
+                            ${combined.slice(0, 101).map((person, index) => {
+                                const rank = index + 1;
+                                const badgeClass = rank === 1
+                                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                                    : rank === 2
+                                        ? 'bg-slate-400/20 text-slate-200 border border-slate-400/40'
+                                        : rank === 3
+                                            ? 'bg-orange-600/20 text-orange-300 border border-orange-500/40'
+                                            : 'text-gray-400';
+                                return `
+                                    <div class="px-5 py-3.5 flex items-center justify-between gap-4 ${person.isPlayer ? 'bg-purple-600/25 border-l-4 border-purple-400' : 'hover:bg-white/[0.02]'}">
+                                        <div class="flex items-center gap-4">
+                                            <span class="w-11 py-0.5 text-center rounded-md font-mono font-extrabold text-xs ${badgeClass}">#${rank}</span>
+                                            <div>
+                                                <div class="font-bold text-sm ${person.isPlayer ? 'text-purple-300' : 'text-white'}">${person.name}</div>
+                                                <div class="text-xs text-gray-400">${person.company}</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-right font-mono font-extrabold text-sm ${person.isPlayer ? 'text-emerald-400' : 'text-gray-200'}">
+                                            ${formatEuro(person.worth)}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // -------------------------------------------------------------------------
+        // VIEW 10: INBOX & KLACHTEN VAN BEDRIJVEN
+        // -------------------------------------------------------------------------
+        function renderInbox(container) {
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div class="glass-panel rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-white">Bedrijfsinbox & Klachtenbeheer</h2>
+                            <p class="text-xs text-gray-400 mt-1">Als je winkels of bedrijven bezit, kunnen klanten klachten indienen. Los ze op om omzetverlies te voorkomen!</p>
+                        </div>
+                        <button onclick="generateRealisticComplaint(true)" class="px-4 py-2 rounded-xl bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/40 text-purple-200 text-xs font-bold">
+                            + Simuleer Klantenklacht
+                        </button>
+                    </div>
+
+                    ${state.inbox.length === 0 ? `
+                        <div class="glass-panel rounded-2xl p-8 text-center text-sm text-gray-400">
+                            Geen openstaande klachten of meldingen. Al je bedrijven draaien soepel!
+                        </div>
+                    ` : `
+                        <div class="space-y-3">
+                            ${state.inbox.map(msg => `
+                                <div class="glass-panel rounded-2xl p-5 border ${msg.resolved ? 'border-white/5 opacity-60' : 'border-red-500/40'} flex flex-wrap items-center justify-between gap-4">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${msg.resolved ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}">
+                                                ${msg.resolved ? 'Opgelost' : `-${formatEuro(msg.penaltyPerHour)}/uur verlies`}
+                                            </span>
+                                            <h3 class="font-bold text-sm text-white">${msg.title}</h3>
+                                        </div>
+                                        <p class="text-xs text-gray-400 mt-1">${msg.desc}</p>
+                                    </div>
+                                    ${!msg.resolved ? `
+                                        <button onclick="resolveComplaint('${msg.id}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs text-white transition">
+                                            Oplossen (${formatEuro(msg.costToFix)})
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function generateRealisticComplaint(force = false) {
+            const ownedBizIds = Object.keys(state.businesses).filter(k => state.businesses[k] > 0);
+            if (ownedBizIds.length === 0 && !force) return;
+
+            const templates = [
+                { title: 'Klacht: Lange wachtrijen bij de kassa', desc: 'Klanten in je winkel klagen over trage service en kapotte pinautomaten.', cost: 450, penalty: 300 },
+                { title: 'Voorraadtekort in het magazijn', desc: 'Populaire producten zijn uitverkocht. Klanten lopen weg naar de concurrent.', cost: 1800, penalty: 1200 },
+                { title: 'Defecte levering aan VIP-klant', desc: 'Een ontevreden klant eist direct herstel en compensatie om slechte reviews te voorkomen.', cost: 6500, penalty: 4500 }
+            ];
+            const tpl = templates[Math.floor(Math.random() * templates.length)];
+            state.inbox.unshift({
+                id: 'msg_' + Date.now(),
+                title: tpl.title,
+                desc: tpl.desc,
+                costToFix: tpl.cost,
+                penaltyPerHour: tpl.penalty,
+                resolved: false
+            });
+            saveState();
+            renderNavigation();
+            if (activeTab === 'inbox') renderActiveView();
+            showToast('Nieuwe Klantenklacht!', `${tpl.title} — Open je inbox om dit op te lossen.`, 'warning');
+        }
+
+        function resolveComplaint(msgId) {
+            const msg = state.inbox.find(m => m.id === msgId);
+            if (!msg || msg.resolved) return;
+            if (state.balance < msg.costToFix) {
+                showToast('Onvoldoende Saldo', `Je hebt ${formatEuro(msg.costToFix)} nodig om dit op te lossen.`, 'error');
+                return;
+            }
+            state.balance -= msg.costToFix;
+            msg.resolved = true;
+            saveState();
+            updateHeaderStats();
+            renderNavigation();
+            renderActiveView();
+            showToast('Klacht Opgelost!', 'De klant is tevreden en je volledige uurloon is hersteld.', 'success');
+        }
+
+        // =========================================================================
+        // 6. REAL-TIME SIMULATION LOOPS & INITIALIZATION
+        // =========================================================================
+
+        function resetGameConfirm() {
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+        function executeResetGame() {
+            localStorage.removeItem('richman_empire_save_v1');
+            state = JSON.parse(JSON.stringify(defaultState));
+            LUXURY_ITEMS.forEach(item => {
+                state.luxuryHoldings[item.id] = { count: 0, currentPrice: item.basePrice };
+            });
+            closeConfirmModal();
+            updateHeaderStats();
+            renderNavigation();
+            renderActiveView();
+            showToast('Spel Gereset', 'Je bent opnieuw begonnen met €0.', 'info');
+        }
+
+        // Passive Income Tick (Every 1 second -> 1/3600th of hourly income, scaled slightly for fun)
+        setInterval(() => {
+            const hourly = getHourlyIncome();
+            if (hourly !== 0) {
+                state.balance += hourly / 3600;
+                updateHeaderStats();
+            }
+        }, 1000);
+
+        // Market Fluctuations (Crypto, Stocks, Luxury Appreciation) & Profit History (Every 6 seconds)
+        setInterval(() => {
+            // Crypto price swing (-3% to +3.2%)
+            CRYPTO_ASSETS.forEach(c => {
+                const cur = state.cryptoPrices[c.id] || c.price;
+                const factor = 1 + (Math.random() * 0.062 - 0.03);
+                state.cryptoPrices[c.id] = Math.max(0.01, cur * factor);
+            });
+
+            // Stock price swing (-1.5% to +1.7%)
+            STOCK_ASSETS.forEach(s => {
+                const cur = state.stockPrices[s.id] || s.price;
+                const factor = 1 + (Math.random() * 0.032 - 0.015);
+                state.stockPrices[s.id] = Math.max(1, cur * factor);
+            });
+
+            // Luxury items gradually appreciate in value (-0.5% to +1.8%)
+            LUXURY_ITEMS.forEach(item => {
+                const h = state.luxuryHoldings[item.id];
+                if (h) {
+                    const factor = 1 + (Math.random() * 0.023 - 0.005);
+                    h.currentPrice = Math.round(h.currentPrice * factor);
+                }
+            });
+
+            // Record profit history snapshot
+            const currentHourly = Math.round(getHourlyIncome());
+            state.profitHistory.push(currentHourly);
+            if (state.profitHistory.length > 10) state.profitHistory.shift();
+
+            saveState();
+            if (activeTab === 'dashboard') drawProfitChart();
+            if (activeTab === 'invest' || activeTab === 'luxury') renderActiveView();
+        }, 6000);
+
+        // Random Events Loop (0.5% Police Raid chance on illegal jobs + occasional shop complaints)
+        setInterval(() => {
+            const hasIllegal = Object.values(state.illegalJobs).some(c => c > 0);
+            if (hasIllegal && Math.random() < 0.005) {
+                triggerPoliceRaid(false);
+            }
+
+            const hasShops = Object.values(state.businesses).some(c => c > 0);
+            if (hasShops && state.inbox.filter(m => !m.resolved).length < 3 && Math.random() < 0.08) {
+                generateRealisticComplaint(false);
+            }
+        }, 15000);
+
+        // Boot Application
+        window.onload = function () {
+            renderNavigation();
+            updateHeaderStats();
+            renderActiveView();
+        };
+
+        window.addEventListener('resize', () => {
+            if (activeTab === 'dashboard') drawProfitChart();
+        });
+    </script>
+</body>
+</html>
